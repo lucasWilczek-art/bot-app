@@ -2,159 +2,502 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0d1014">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Bot Live">
+<meta name="format-detection" content="telephone=no">
 <meta name="robots" content="noindex">
-<title>Bitvavo Bot – Live</title>
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<title>Bot Live</title>
 <style>
-  :root{
-    --bg:#0d1014;--card:#161b22;--line:#242b35;--txt:#e6edf3;--mut:#8b949e;
-    --gr:#2fbf71;--gr-bg:rgba(47,191,113,.12);--rd:#f0524f;--rd-bg:rgba(240,82,79,.12);
-    --yl:#e3b341;--yl-bg:rgba(227,179,65,.12);--bl:#4c9aff;
-  }
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-  .wrap{max-width:960px;margin:0 auto;padding:16px}
-  header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
-  h1{font-size:18px;margin:0;font-weight:650;letter-spacing:.2px}
-  .clock{color:var(--mut);font-variant-numeric:tabular-nums;font-size:13px}
-  .hero{border-radius:14px;padding:16px 18px;margin-bottom:14px;display:flex;align-items:center;gap:14px;border:1px solid var(--line)}
-  .hero .dot{width:14px;height:14px;border-radius:50%;flex:none}
-  .hero.ok{background:var(--gr-bg);border-color:rgba(47,191,113,.35)} .hero.ok .dot{background:var(--gr);box-shadow:0 0 0 0 rgba(47,191,113,.6);animation:p 2s infinite}
-  .hero.off{background:var(--rd-bg);border-color:rgba(240,82,79,.35)} .hero.off .dot{background:var(--rd)}
-  .hero.wait{background:var(--yl-bg);border-color:rgba(227,179,65,.35)} .hero.wait .dot{background:var(--yl)}
-  @keyframes p{0%{box-shadow:0 0 0 0 rgba(47,191,113,.55)}70%{box-shadow:0 0 0 10px rgba(47,191,113,0)}100%{box-shadow:0 0 0 0 rgba(47,191,113,0)}}
-  .hero b{font-size:17px;display:block}
-  .hero small{color:var(--mut)}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
-  .kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
-  .kpi .l{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.5px}
-  .kpi .v{font-size:20px;font-weight:650;margin-top:2px;font-variant-numeric:tabular-nums}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
-  .card h2{font-size:14px;margin:0 0 10px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.6px}
-  .empty{color:var(--mut);font-size:14px}
-  table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
-  th{color:var(--mut);font-weight:500;text-align:left;font-size:12px;padding:6px 6px;border-bottom:1px solid var(--line)}
-  td{padding:8px 6px;border-bottom:1px solid var(--line)}
-  tr:last-child td{border-bottom:none}
-  .r{text-align:right}
-  .pos{color:var(--gr)} .neg{color:var(--rd)}
-  .pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600}
-  .pill.g{background:var(--gr-bg);color:var(--gr)} .pill.r{background:var(--rd-bg);color:var(--rd)} .pill.y{background:var(--yl-bg);color:var(--yl)} .pill.b{background:rgba(76,154,255,.14);color:var(--bl)}
-  .posbox{display:grid;gap:8px}
-  .bar{position:relative;height:10px;border-radius:6px;background:linear-gradient(90deg,var(--rd-bg),#1f2630 50%,var(--gr-bg));margin:10px 0 4px}
-  .bar .m{position:absolute;top:-4px;width:3px;height:18px;border-radius:2px;background:var(--txt)}
-  .bar .e{position:absolute;top:-2px;width:2px;height:14px;background:var(--mut)}
-  .barl{display:flex;justify-content:space-between;color:var(--mut);font-size:12px}
-  .big{font-size:22px;font-weight:700}
-  .row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
-  .tick{display:flex;flex-wrap:wrap;gap:6px}
-  .tick > span{background:#11161c;border:1px solid var(--line);border-radius:8px;padding:4px 8px;font-size:13px;font-variant-numeric:tabular-nums}
-  .setup{display:none}
-  .setup input{width:100%;padding:10px;border-radius:8px;border:1px solid var(--line);background:#0b0e12;color:var(--txt);font:inherit}
-  .setup button{margin-top:8px;padding:9px 14px;border-radius:8px;border:0;background:var(--bl);color:#fff;font-weight:600;cursor:pointer}
-  .bots{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;counter-reset:b}
-  .bot{position:relative;background:#11161c;border:1px solid var(--line);border-radius:10px;padding:10px 10px 9px 12px;transition:border-color .4s,box-shadow .4s}
-  .bot .hd{display:flex;align-items:center;gap:7px}
-  .bot .no{font-size:11px;color:var(--mut);width:18px;height:18px;border-radius:50%;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;flex:none}
-  .bot .nm{font-weight:650;font-size:14px}
-  .bot .st{margin-left:auto;width:9px;height:9px;border-radius:50%;background:#3a424d;flex:none}
-  .bot.work .st{background:var(--gr);animation:p 1.6s infinite} .bot.ready .st{background:var(--bl)} .bot.off .st{background:#3a424d}
-  .bot .rl{color:var(--mut);font-size:12px;margin:2px 0 6px}
-  .bot .tx{font-size:13px;min-height:34px;color:#c9d1d9;word-break:break-word}
-  .bot .ft{display:flex;justify-content:space-between;color:var(--mut);font-size:11px;margin-top:4px}
-  .bot.flash{border-color:var(--gr);box-shadow:0 0 0 2px rgba(47,191,113,.25)}
-  .bot.flash-in{border-color:var(--bl);box-shadow:0 0 0 2px rgba(76,154,255,.25)}
-  .bot:not(:last-child)::after{content:"→";position:absolute;right:-8px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:12px;background:var(--bg);line-height:1;padding:1px 0;z-index:1}
-  .chat{display:flex;flex-direction:column;gap:6px}
-  .msg{display:grid;grid-template-columns:44px 1fr;gap:8px;font-size:13px;padding:7px 9px;border-radius:9px;background:#11161c;border:1px solid var(--line)}
-  .msg .tm{color:var(--mut);font-variant-numeric:tabular-nums}
-  .msg .wh{font-weight:650}
-  .msg .wh .to{color:var(--bl)}
-  .msg.new{animation:nw 2.5s ease-out}
-  @keyframes nw{0%{background:rgba(47,191,113,.22)}100%{background:#11161c}}
-  .sub{color:var(--mut);font-size:12px;font-weight:400;text-transform:none;letter-spacing:0;margin-left:6px}
-  .btn{appearance:none;border:0;border-radius:9px;padding:10px 14px;font:inherit;font-weight:650;cursor:pointer;color:#fff}
-  .btn.go{background:#238636} .btn.stop{background:#c93c37} .btn.neutral{background:#30363d}
-  .btn.armed{outline:2px solid #fff;outline-offset:2px;animation:arm .8s infinite alternate}
-  @keyframes arm{from{filter:brightness(1)}to{filter:brightness(1.35)}}
-  .btn[disabled]{opacity:.45;cursor:not-allowed}
-  .ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-  .note{color:var(--mut);font-size:12px;margin-top:8px}
-  .ok{color:var(--gr)}
-  footer{color:var(--mut);font-size:12px;margin:18px 0 6px;line-height:1.6}
-  .msg.bad{border-color:rgba(201,60,55,.6)} .msg.bad .wh{color:#ff7b72}
-  .msg.good{border-color:rgba(47,191,113,.6)} .msg.good .wh{color:var(--gr)}
-  .sx{display:block;font-size:11px;color:var(--mut);margin-top:2px}
-  .err{color:var(--rd);font-size:13px;margin-top:6px}
-  @media (max-width:560px){.hide-s{display:none}.kpi .v{font-size:18px}}
+:root{
+  color-scheme:dark;
+  --bg:#000;--bg2:#1C1C1E;--bg3:#2C2C2E;--bg4:#3A3A3C;
+  --fill:rgba(118,118,128,.24);--fill2:rgba(118,118,128,.36);--fill3:rgba(118,118,128,.16);
+  --label:#fff;--label2:rgba(235,235,245,.6);--label3:rgba(235,235,245,.3);
+  --sep:rgba(84,84,88,.6);
+  --blue:#0A84FF;--green:#30D158;--red:#FF453A;--orange:#FF9F0A;--yellow:#FFD60A;--teal:#64D2FF;--indigo:#5E5CE6;--purple:#BF5AF2;--gray:#8E8E93;
+  --mat:rgba(28,28,30,.74);
+  --ring1:#FA114F;--ring2:#9BE22F;--ring3:#22E3EA;
+  --f:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --fr:ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  --ease:cubic-bezier(.32,.72,0,1);
+  --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);
+  --iw:min(380px, calc(100vw - 20px));
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000}
+body{color:var(--label);font:17px/1.29 var(--f);letter-spacing:-.022em;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;letter-spacing:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:inherit;-webkit-tap-highlight-color:transparent}
+:focus{outline:none}
+:focus-visible{outline:3px solid rgba(10,132,255,.75);outline-offset:2px}
+svg{display:block}
+.num{font-variant-numeric:tabular-nums}
+.up{color:var(--green)}.dn{color:var(--red)}.mut{color:var(--label2)}
+[hidden]{display:none!important}
+
+/* ---------- Grundgerüst ---------- */
+#shell{position:fixed;inset:0;background:var(--bg);overflow:hidden;transform-origin:50% 0;transition:transform .5s var(--ease),border-radius .5s var(--ease)}
+body.sheet-open #shell{transform:translateY(calc(var(--st) + 10px)) scale(.93);border-radius:12px}
+.view{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;padding:calc(var(--st) + 44px) 0 calc(var(--sb) + 49px + 36px);visibility:hidden;opacity:0;transition:opacity .16s ease,visibility 0s .16s}
+.view.on{visibility:visible;opacity:1;transition:opacity .16s ease}
+.wrap{max-width:680px;margin:0 auto;padding:0 16px}
+@media (min-width:420px){.wrap{padding:0 20px}}
+
+/* Navigationsleiste */
+#nav{position:absolute;z-index:30;top:0;left:0;right:0;height:calc(var(--st) + 44px);padding-top:var(--st);display:flex;align-items:center;justify-content:center;pointer-events:none}
+#nav::before{content:"";position:absolute;inset:0;background:var(--mat);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:.5px solid var(--sep);opacity:0;transition:opacity .25s}
+#nav.solid::before{opacity:1}
+#navT{position:relative;font-size:17px;font-weight:600;opacity:0;transform:translateY(6px);transition:opacity .25s,transform .25s}
+#nav.solid #navT{opacity:1;transform:none}
+#live{position:absolute;right:16px;bottom:7px;pointer-events:auto;display:flex;align-items:center;gap:7px;height:30px;padding:0 12px 0 11px;border-radius:15px;background:var(--fill);font-size:13px;font-weight:600;letter-spacing:-.006em;transition:transform .2s var(--ease)}
+#live:active{transform:scale(.92)}
+#live i{width:8px;height:8px;border-radius:50%;background:var(--orange)}
+#live.ok i{background:var(--green);animation:ping 2.4s infinite}
+#live.bad i{background:var(--red)}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(48,209,88,.6)}70%,100%{box-shadow:0 0 0 7px rgba(48,209,88,0)}}
+
+/* Tab-Leiste */
+#tabs{position:absolute;z-index:30;left:0;right:0;bottom:0;display:flex;justify-content:center;height:calc(49px + var(--sb));padding-bottom:var(--sb);background:var(--mat);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--sep)}
+#tabs button{flex:1;max-width:124px;display:flex;flex-direction:column;align-items:center;padding-top:5px;gap:1px;color:#8E8E93;font-size:10px;font-weight:500;letter-spacing:.01em;position:relative}
+#tabs svg{width:28px;height:28px;transition:transform .2s var(--ease)}
+#tabs button:active svg{transform:scale(.86)}
+#tabs button.on{color:var(--blue)}
+#tabs .bdg{position:absolute;top:2px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--red);color:#fff;font-size:12px;font-weight:600;line-height:18px;text-align:center;font-style:normal}
+
+/* Große Titel */
+.lt{padding:3px 0 12px}
+.lt .pre{font-size:13px;line-height:18px;font-weight:600;color:var(--label2);letter-spacing:-.006em}
+.lt h1{font-size:34px;line-height:41px;font-weight:700;letter-spacing:.011em;margin:0}
+.lead{font-size:15px;line-height:20px;color:var(--label2);margin:3px 0 0;letter-spacing:-.016em}
+
+/* Abschnitte, Karten, Listen */
+.sec{margin-top:30px}
+.sec.tight{margin-top:22px}
+.sh{display:flex;align-items:baseline;justify-content:space-between;margin:0 0 10px}
+.sh h2{margin:0;font-size:22px;line-height:28px;font-weight:700;letter-spacing:.016em}
+.sh h3{margin:0;font-size:20px;line-height:25px;font-weight:600;letter-spacing:.019em}
+.lnk{font-size:17px;color:var(--blue)}
+.lnk:active{opacity:.5}
+.card{display:block;width:100%;background:var(--bg2);border-radius:16px;padding:16px;position:relative;text-align:left}
+.tap{cursor:pointer;transition:transform .3s var(--ease),background-color .2s}
+.tap:active{transform:scale(.975);background-color:var(--bg3)}
+.list{background:var(--bg2);border-radius:12px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:0 16px;position:relative;text-align:left}
+.row::after{content:"";position:absolute;left:16px;right:0;bottom:0;height:.5px;background:var(--sep)}
+.row:last-child::after{display:none}
+.row.ic::after{left:58px}
+.row.ic2::after{left:88px}
+.row.tap:active{transform:none;background:var(--bg3)}
+.row .main{flex:1;min-width:0;padding:11px 0}
+.row .ti{font-size:17px;line-height:22px;display:flex;align-items:center;gap:7px;min-width:0}
+.row .ti b{font-weight:600}
+.row .st{font-size:15px;line-height:20px;color:var(--label2);margin-top:1px;white-space:pre-line;word-break:break-word}
+.row .vr{font-size:17px;color:var(--label2);text-align:right;flex:none;font-variant-numeric:tabular-nums;max-width:48%}
+.chev{flex:none;width:8px;height:14px;color:var(--label3);margin-left:-2px}
+.head{font-size:13px;line-height:18px;color:var(--label2);padding:0 16px 7px;letter-spacing:-.006em}
+.foot{font-size:13px;line-height:18px;color:var(--label2);padding:8px 16px 0;letter-spacing:-.006em}
+.empty{padding:14px 16px;color:var(--label2);font-size:15px;line-height:20px}
+.mini{width:30px;height:30px;border-radius:7px;flex:none;display:grid;place-items:center;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.12)}
+.mini svg{width:19px;height:19px;color:#fff}
+.step{width:20px;flex:none;text-align:center;font-size:15px;font-weight:600;color:var(--label3);font-variant-numeric:tabular-nums}
+
+/* Kleine Bausteine */
+.cap{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:11px;font-size:12px;font-weight:600;letter-spacing:0;white-space:nowrap;flex:none}
+.cap.g{background:rgba(48,209,88,.18);color:var(--green)}
+.cap.r{background:rgba(255,69,58,.18);color:#FF6961}
+.cap.b{background:rgba(10,132,255,.22);color:#64B5FF}
+.cap.y{background:rgba(255,159,10,.2);color:var(--orange)}
+.cap.n{background:var(--fill);color:var(--label2)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{display:inline-flex;align-items:center;height:28px;padding:0 11px;border-radius:14px;background:var(--fill3);font-size:13px;font-weight:600;color:var(--label2);font-variant-numeric:tabular-nums}
+.chip.up{background:rgba(48,209,88,.16);color:var(--green)}
+.chip.dn{background:rgba(255,69,58,.16);color:#FF6961}
+.btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:50px;border-radius:14px;font-size:17px;font-weight:600;transition:transform .2s var(--ease),opacity .2s}
+.btn:active{transform:scale(.97);opacity:.8}
+.btn.fill{background:var(--blue);color:#fff}
+.btn.tint{background:rgba(10,132,255,.18);color:#409CFF}
+.btn.red{background:rgba(255,69,58,.16);color:#FF6961}
+.btn[disabled]{opacity:.35;pointer-events:none}
+.note{font-size:13px;line-height:18px;color:var(--label2);margin:12px 0 0}
+
+/* Schalter */
+.sw{position:relative;flex:none;width:51px;height:31px;border-radius:16px;background:var(--fill2);transition:background .25s}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.18),0 3px 1px rgba(0,0,0,.06);transition:transform .35s cubic-bezier(.3,1.4,.55,1)}
+.sw.on{background:var(--green)}
+.sw.on::after{transform:translateX(20px)}
+.sw.busy{opacity:.55}
+.sw[disabled]{opacity:.35}
+
+/* Segment-Auswahl */
+.seg{position:relative;display:flex;height:32px;padding:2px;border-radius:9px;background:var(--fill3)}
+.seg button{flex:1;position:relative;z-index:1;font-size:13px;font-weight:500;text-align:center;letter-spacing:-.006em}
+.seg button.on{font-weight:600}
+.seg .thumb{position:absolute;top:2px;bottom:2px;left:2px;width:calc((100% - 4px) / var(--n,3));transform:translateX(calc(var(--i,0) * 100%));border-radius:7px;background:#636366;box-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04);transition:transform .38s var(--ease)}
+
+/* Übersicht */
+.banner{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;border-radius:16px;margin-bottom:12px;background:rgba(255,69,58,.15);text-align:left}
+.banner.warn{background:rgba(255,159,10,.14)}
+.banner .bi{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--red);color:#fff}
+.banner.warn .bi{background:var(--orange)}
+.banner .bi svg{width:21px;height:21px}
+.banner .btx{flex:1;min-width:0;display:flex;flex-direction:column}
+.banner b{font-size:17px;font-weight:600}
+.banner .btx>span{font-size:15px;line-height:20px;color:var(--label2)}
+.bal .bl{display:flex;align-items:center;justify-content:space-between;font-size:15px;font-weight:600;color:var(--label2)}
+.bal .bv{font-family:var(--fr);font-size:44px;line-height:52px;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums;margin-top:2px;white-space:nowrap}
+.bal .bv small{font-size:28px;font-weight:600;margin-left:2px}
+.sum{display:flex;align-items:center;gap:20px;margin-top:12px}
+.rings{width:136px;height:136px;flex:none}
+.rings svg{width:100%;height:100%;overflow:visible}
+.ra{fill:none;stroke-linecap:round;transition:stroke-dashoffset 1.7s cubic-bezier(.22,1,.36,1)}
+.ms{flex:1;min-width:0;display:grid;gap:11px}
+.m .l{font-size:15px;line-height:19px;font-weight:600}
+.m .v{font-family:var(--fr);font-size:22px;line-height:26px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.m .v small{font-size:15px;font-weight:600}
+@media (max-width:370px){.rings{width:112px;height:112px}.sum{gap:14px}.m .v{font-size:19px}.m .v small{font-size:13px}.bal .bv{font-size:38px}}
+.stack{display:flex;flex:none}
+.stack .mini{width:28px;height:28px;border-radius:7px;box-shadow:0 0 0 2px var(--bg2)}
+.stack .mini+.mini{margin-left:-8px}
+.stack .mini svg{width:17px;height:17px}
+
+/* Live-Aktivitäten (Kaufvorschlag, Position) */
+.la{border-radius:22px;margin-top:12px}
+#hVor>.la{margin:0 0 12px}
+.lah{display:flex;align-items:center;gap:12px}
+.lah .mini{width:40px;height:40px;border-radius:10px}
+.lah .mini svg{width:24px;height:24px}
+.coin{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:12px;font-weight:700;color:#fff;letter-spacing:0;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.15)}
+.lat{flex:1;min-width:0;display:flex;flex-direction:column}
+.lat b{font-size:17px;font-weight:600}
+.lat span{font-size:15px;color:var(--label2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lar{text-align:right;display:flex;flex-direction:column;flex:none}
+.lar b{font-family:var(--fr);font-size:24px;line-height:28px;font-weight:700;font-variant-numeric:tabular-nums}
+.lar span{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.big{font-family:var(--fr);font-size:30px;line-height:36px;font-weight:700;font-variant-numeric:tabular-nums}
+.pv2{display:flex;flex-direction:column;margin:14px 0 14px}
+.pv2 .mut{font-size:15px}
+.track{position:relative;height:6px;border-radius:3px;background:var(--fill);margin:20px 0 9px}
+.track .fb{position:absolute;top:0;bottom:0;border-radius:3px;transition:left .6s var(--ease),width .6s var(--ease)}
+.track .en{position:absolute;top:-4px;width:2px;height:14px;margin-left:-1px;border-radius:1px;background:var(--label2)}
+.track .mk{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#fff;box-shadow:0 1px 5px rgba(0,0,0,.45);transition:left .6s var(--ease)}
+.trl{display:flex;justify-content:space-between;gap:10px;font-size:13px;line-height:18px;color:var(--label2);font-variant-numeric:tabular-nums}
+.lam{font-size:13px;line-height:18px;color:var(--label2);margin-top:10px}
+.la .btn{margin-top:14px;height:44px;border-radius:12px}
+
+/* Mitteilungen */
+.nts{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.nt{display:flex;gap:12px;align-items:flex-start;width:100%;padding:12px 14px;border-radius:20px;background:var(--bg2);text-align:left}
+.nt .mini{width:38px;height:38px;border-radius:9px}
+.nt .mini svg{width:23px;height:23px}
+.nt .c{flex:1;min-width:0}
+.nt .h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.nt .h b{font-size:15px;line-height:20px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nt .h span{font-size:13px;color:var(--label2);white-space:nowrap;flex:none}
+.nt p{margin:1px 0 0;font-size:15px;line-height:20px;white-space:pre-line;word-break:break-word;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nt.open p{display:block}
+
+/* Bots */
+.homewrap{position:relative}
+.home{display:grid;grid-template-columns:repeat(4,1fr);row-gap:22px;padding:8px 0 4px}
+@media (min-width:500px){.home{grid-template-columns:repeat(5,1fr)}}
+@media (min-width:640px){.home{grid-template-columns:repeat(6,1fr)}}
+.app{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0}
+.ico{position:relative;width:64px;height:64px;border-radius:15px;display:grid;place-items:center;flex:none;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.16),0 8px 18px rgba(0,0,0,.4);transition:transform .35s var(--ease),filter .2s}
+.ico svg{width:36px;height:36px;color:#fff;filter:drop-shadow(0 1px 1px rgba(0,0,0,.2))}
+.app:active .ico{transform:scale(.86);filter:brightness(.75)}
+.app .nm{font-size:12px;line-height:14px;text-align:center;max-width:80px;letter-spacing:-.01em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ico .dt{position:absolute;right:-4px;bottom:-4px;width:17px;height:17px;border-radius:50%;border:3px solid var(--bg);background:#48484A}
+.dt.work{background:var(--green)}
+.dt.ready{background:var(--blue)}
+.ico .bdg{position:absolute;top:-7px;right:-7px;min-width:23px;height:23px;padding:0 6px;border-radius:12px;background:var(--red);color:#fff;font-size:14px;font-weight:600;line-height:23px;text-align:center;font-style:normal;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.ico.bump{animation:bump .62s cubic-bezier(.3,1.7,.5,1)}
+.ico.send{animation:send .45s var(--ease)}
+@keyframes bump{0%{transform:scale(1)}35%{transform:scale(1.16)}100%{transform:scale(1)}}
+@keyframes send{0%{transform:scale(1)}40%{transform:scale(.9)}100%{transform:scale(1)}}
+.flylayer{position:absolute;inset:0;pointer-events:none;z-index:5}
+.flyd{position:absolute;left:0;top:0;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#fff;box-shadow:0 0 12px 4px var(--c),0 0 3px 1px #fff;opacity:0}
+.flyd.t1{width:9px;height:9px;margin:-4.5px 0 0 -4.5px}
+.flyd.t2{width:6px;height:6px;margin:-3px 0 0 -3px}
+.lastmsg{margin-top:18px;padding:12px 14px;border-radius:14px;background:var(--bg2);font-size:15px;line-height:20px;color:var(--label2);white-space:pre-line}
+.lastmsg b{color:var(--label);font-weight:600}
+.lastmsg.fresh{animation:fresh .9s var(--ease)}
+@keyframes fresh{0%{background:var(--bg4)}100%{background:var(--bg2)}}
+.chat{background:var(--bg2);border-radius:16px;padding:2px 14px 14px}
+.chat .ts{text-align:center;font-size:12px;font-weight:500;color:var(--label2);margin:12px 0 0}
+.chat .m{display:flex;gap:8px;align-items:flex-end;margin-top:10px}
+.chat .m .mini{width:28px;height:28px;border-radius:7px}
+.chat .m .mini svg{width:17px;height:17px}
+.chat .mb{min-width:0;flex:1}
+.chat .who{font-size:12px;color:var(--label2);margin:0 0 3px 12px}
+.chat .bub{display:inline-block;max-width:100%;background:var(--bg3);border-radius:18px 18px 18px 6px;padding:8px 12px;font-size:15px;line-height:20px;white-space:pre-line;word-break:break-word}
+.sheet .chat .bub{background:var(--bg4)}
+
+/* Strategien */
+.medal{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex:none;font-family:var(--fr);font-size:15px;font-weight:700;color:#3a2a00}
+.medal.m1{background:linear-gradient(145deg,#FFE27A,#E0A10A)}
+.medal.m2{background:linear-gradient(145deg,#F4F6F8,#A9B1BA);color:#2a2f36}
+.medal.m3{background:linear-gradient(145deg,#F3C29E,#B86F45);color:#3b1e0c}
+.medal.mx{background:var(--fill);color:var(--label)}
+.medal.lock{background:var(--fill);color:var(--label2)}
+.medal.lock svg{width:16px;height:16px}
+.medal.xl{width:84px;height:84px;font-size:40px;margin:0 auto}
+.medal.xl svg{width:40px;height:40px}
+
+/* Markt */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{background:var(--bg2);border-radius:16px;padding:14px 14px 12px;text-align:left;min-width:0}
+.tile .tt{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.tile .s{font-size:17px;font-weight:700}
+.tile .k{font-family:var(--fr);font-size:22px;line-height:28px;font-weight:600;margin-top:8px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gauge{position:relative;height:6px;border-radius:3px;background:var(--fill);margin:12px 0 8px}
+.gauge i{position:absolute;top:-3px;left:50%;width:2px;height:12px;margin-left:-1px;border-radius:1px;background:var(--label2)}
+.gauge b{position:absolute;top:0;bottom:0;border-radius:3px}
+.tile .d{font-size:13px;line-height:17px;color:var(--label2)}
+.coinrow .spk{width:64px;height:30px;flex:none}
+.coinrow .spk svg{width:64px;height:30px;overflow:visible}
+.pv{flex:none;min-width:92px;display:flex;flex-direction:column;align-items:flex-end;gap:4px;padding:9px 0}
+.pv .p{font-size:17px;font-weight:500;font-variant-numeric:tabular-nums}
+.chg{display:inline-block;min-width:74px;height:26px;line-height:26px;padding:0 7px;border-radius:7px;font-size:15px;font-weight:600;text-align:right;color:#fff;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.chg.g{background:#28A745;background:var(--green)}
+.chg.r{background:var(--red)}
+.chg.n{background:var(--bg4)}
+.p.fu{animation:fu 1.1s ease-out}
+.p.fd{animation:fd 1.1s ease-out}
+@keyframes fu{0%,30%{color:var(--green)}}
+@keyframes fd{0%,30%{color:var(--red)}}
+
+/* Blätter (Sheets) */
+#backdrop{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .45s var(--ease)}
+body.sheet-open #backdrop{opacity:1;pointer-events:auto}
+.sheet{position:fixed;z-index:50;left:0;right:0;bottom:0;height:calc(100% - var(--st) - 18px);display:flex;flex-direction:column;background:#1C1C1E;border-radius:12px 12px 0 0;transform:translateY(102%);transition:transform .5s var(--ease);--bg2:#2C2C2E;--bg3:#3A3A3C;--bg4:#48484A;--fill3:rgba(118,118,128,.24);box-shadow:0 -1px 0 rgba(255,255,255,.04)}
+.sheet.on{transform:none}
+.sheet.drag{transition:none}
+.sheet .hd{flex:none;height:54px;display:flex;align-items:center;justify-content:center;position:relative;touch-action:none;cursor:grab;border-bottom:.5px solid transparent;transition:border-color .2s}
+.sheet .grab{position:absolute;top:5px;left:50%;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:var(--label3)}
+.sheet .hd .t{font-size:17px;font-weight:600;opacity:0;transition:opacity .2s;max-width:64%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sheet.sc .hd .t{opacity:1}
+.sheet.sc .hd{border-bottom-color:var(--sep)}
+.sheet .x{position:absolute;right:14px;top:12px;width:30px;height:30px;border-radius:50%;background:var(--fill);display:grid;place-items:center;color:var(--label2)}
+.sheet .x svg{width:12px;height:12px}
+.sheet .x:active{opacity:.6}
+.sheet .bd{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 16px calc(var(--sb) + 30px)}
+.sheet .bd.swap{animation:swap .38s var(--ease)}
+@keyframes swap{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+@media (min-width:720px){
+  body.sheet-open #shell{transform:none;border-radius:0}
+  .sheet{left:50%;right:auto;width:600px;margin-left:-300px;top:5vh;bottom:auto;height:90vh;border-radius:16px;transform:translateY(110vh)}
+}
+.sx{text-align:center;padding:2px 0 6px}
+.sx .ico{margin:0 auto;width:88px;height:88px;border-radius:20px}
+.sx .ico svg{width:50px;height:50px}
+.sx h2{font-size:28px;line-height:34px;font-weight:700;letter-spacing:.013em;margin:14px 0 2px}
+.sx p{margin:0 auto;font-size:15px;line-height:20px;color:var(--label2);max-width:34em}
+.sx .cap{margin-top:10px}
+.bigst{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;margin:0 auto;color:#fff}
+.bigst.ok{background:var(--green)}.bigst.bad{background:var(--red)}.bigst.wait{background:var(--orange)}
+.bigst svg{width:38px;height:38px}
+.blk{margin-top:24px}
+.blk>.sh{margin-bottom:8px}
+.txt{font-size:17px;line-height:24px;margin:0;max-width:36em}
+.card .cl{font-size:13px;font-weight:600;color:var(--label2);margin-bottom:4px}
+.card .tm{font-size:13px;color:var(--label2);margin-top:8px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--bg2);border-radius:14px;padding:12px 14px;min-width:0}
+.stat .l{font-size:13px;line-height:18px;color:var(--label2)}
+.stat .v{font-family:var(--fr);font-size:24px;line-height:30px;font-weight:600;margin-top:2px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat .s{font-size:13px;line-height:17px;color:var(--label2);margin-top:1px}
+.dots{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin-top:4px}
+.dots i{aspect-ratio:1;border-radius:50%;background:rgba(255,69,58,.85);transform:scale(0);animation:dotin .45s var(--ease) forwards}
+.dots i.w{background:var(--green)}
+@keyframes dotin{to{transform:scale(1)}}
+.links{display:flex;flex-wrap:wrap;gap:8px}
+.lk{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px 0 5px;border-radius:19px;background:var(--bg2);font-size:15px}
+.lk .mini{width:28px;height:28px;border-radius:7px}
+.lk .mini svg{width:17px;height:17px}
+.lk:active{background:var(--bg3)}
+.ch{padding:2px 0 4px}
+.ch .row1{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ch .sym{font-size:28px;line-height:34px;font-weight:700;letter-spacing:.013em}
+.ch .nm{font-size:15px;color:var(--label2)}
+.ch .p{font-family:var(--fr);font-size:34px;line-height:41px;font-weight:700;margin-top:10px;font-variant-numeric:tabular-nums}
+.ch .c{font-size:15px;font-weight:600;margin-top:1px;font-variant-numeric:tabular-nums}
+.ch .c .tm{color:var(--label2);font-weight:500;margin-left:6px}
+.chart{position:relative;height:220px;margin:18px 0 34px;touch-action:pan-y;cursor:crosshair}
+.chart svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.chart .ld{position:absolute;inset:0;display:grid;place-items:center;color:var(--label2);font-size:15px}
+.chart .cl{transition:none}
+.chart .ax{display:flex;justify-content:space-between;position:absolute;left:0;right:0;bottom:-2px;font-size:11px;color:var(--label3);font-variant-numeric:tabular-nums}
+
+/* Hinweisfenster */
+#alert{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45);opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s}
+#alert.on{opacity:1;visibility:visible;transition:opacity .2s}
+.al{width:270px;border-radius:14px;overflow:hidden;background:rgba(44,44,46,.86);-webkit-backdrop-filter:blur(40px) saturate(180%);backdrop-filter:blur(40px) saturate(180%);transform:scale(1.18);opacity:0;transition:transform .34s var(--ease),opacity .2s}
+#alert.on .al{transform:none;opacity:1}
+.al .tx{padding:19px 16px 20px;text-align:center}
+.al h3{margin:0;font-size:17px;line-height:22px;font-weight:600}
+.al p{margin:3px 0 0;font-size:13px;line-height:18px;letter-spacing:-.006em}
+.al .bt{display:flex;border-top:.5px solid rgba(84,84,88,.65)}
+.al .bt button{flex:1;height:44px;font-size:17px;color:var(--blue);text-align:center}
+.al .bt button+button{border-left:.5px solid rgba(84,84,88,.65)}
+.al .bt .pref{font-weight:600}
+.al .bt .destr{color:var(--red);font-weight:600}
+.al .bt button:active{background:rgba(255,255,255,.08)}
+
+/* Insel-Mitteilung oben */
+#island{position:fixed;z-index:90;left:50%;top:calc(var(--st) + 6px);width:124px;height:36px;margin-left:-62px;border-radius:18px;background:#000;color:#fff;display:flex;align-items:center;gap:12px;padding:0 18px 0 14px;overflow:hidden;opacity:0;transform:scale(.6);pointer-events:none;cursor:pointer;box-shadow:0 0 0 .5px rgba(255,255,255,.16),0 14px 34px rgba(0,0,0,.65);transition:width .55s var(--ease),height .55s var(--ease),margin-left .55s var(--ease),border-radius .55s var(--ease),opacity .3s,transform .55s var(--ease)}
+#island.on{opacity:1;transform:none;width:var(--iw);margin-left:calc(var(--iw) / -2);height:70px;border-radius:35px;pointer-events:auto}
+#isI{flex:none;opacity:0;transition:opacity .2s}
+#isI .mini{width:40px;height:40px;border-radius:10px}
+#isI .mini svg{width:24px;height:24px}
+#island .itx{flex:1;min-width:0;display:flex;flex-direction:column;opacity:0;transition:opacity .2s}
+#island.on #isI,#island.on .itx{opacity:1;transition:opacity .3s .22s}
+#isT{font-size:15px;line-height:20px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#isM{font-size:13px;line-height:17px;color:rgba(235,235,245,.7);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line}
+#island.ok #isT{color:var(--green)}
+#island.bad #isT{color:#FF6961}
+
+/* Einrichten */
+#setup{position:fixed;inset:0;z-index:60;background:#000;display:flex;align-items:center;justify-content:center;padding:24px}
+.su{max-width:360px;width:100%;text-align:center}
+.su .ico{margin:0 auto;width:88px;height:88px;border-radius:20px}
+.su .ico svg{width:50px;height:50px}
+.su h1{font-size:28px;font-weight:700;margin:20px 0 8px}
+.su p{color:var(--label2);font-size:15px;line-height:20px;margin:0 0 22px}
+.su input{width:100%;height:50px;border-radius:12px;border:0;background:var(--bg2);color:var(--label);font:inherit;font-size:17px;padding:0 16px;margin-bottom:12px;-webkit-user-select:text;user-select:text}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <h1>Bitvavo Bot · Live</h1>
-    <div class="clock" id="clock">–</div>
+<div id="shell">
+  <header id="nav">
+    <div id="navT">Übersicht</div>
+    <button id="live" data-open="status" aria-label="Bot-Status anzeigen"><i></i><span id="liveT">Verbinde</span></button>
   </header>
 
-  <div class="card setup" id="setup">
-    <h2>Einrichten</h2>
-    <div class="empty">Trage einmal den Namen deines Status-Kanals ein (steht am PC: <code>py bvtrader.py config</code> → ntfy_status_kanal). Er wird nur in diesem Browser gespeichert.</div>
-    <input id="kanal" placeholder="bvtrader-app-…" autocomplete="off">
-    <button id="save">Speichern</button>
+  <main class="view on" id="v-home" data-title="Übersicht">
+    <div class="wrap">
+      <div class="lt"><div class="pre" id="hDate"></div><h1>Übersicht</h1></div>
+      <div id="hBanner"></div>
+      <div id="hVor"></div>
+      <div class="card bal tap" role="button" tabindex="0" data-open="konto" aria-label="Guthaben im Detail">
+        <div class="bl"><span>Guthaben</span><span id="hBalChev"></span></div>
+        <div class="bv" id="hBal">–</div>
+        <div class="chips" id="hBalSub"></div>
+      </div>
+      <div class="card sum tap" role="button" tabindex="0" data-open="heute" aria-label="Heute: Tagesziel, Verlust-Puffer und freie Strategien">
+        <div class="rings">
+          <svg viewBox="0 0 136 136" aria-hidden="true">
+            <defs>
+              <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E5004D"/><stop offset="1" stop-color="#FF4D96"/></linearGradient>
+              <linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#62D400"/><stop offset="1" stop-color="#C2FF3D"/></linearGradient>
+              <linearGradient id="g3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00B4E0"/><stop offset="1" stop-color="#5CF7EE"/></linearGradient>
+            </defs>
+            <circle cx="68" cy="68" r="60.5" fill="none" stroke="rgba(250,17,79,.22)" stroke-width="15"/>
+            <circle cx="68" cy="68" r="43.5" fill="none" stroke="rgba(155,226,47,.2)" stroke-width="15"/>
+            <circle cx="68" cy="68" r="26.5" fill="none" stroke="rgba(34,227,234,.2)" stroke-width="15"/>
+            <circle class="ra" id="r1" cx="68" cy="68" r="60.5" stroke="url(#g1)" stroke-width="15" transform="rotate(-90 68 68)"/>
+            <circle class="ra" id="r2" cx="68" cy="68" r="43.5" stroke="url(#g2)" stroke-width="15" transform="rotate(-90 68 68)"/>
+            <circle class="ra" id="r3" cx="68" cy="68" r="26.5" stroke="url(#g3)" stroke-width="15" transform="rotate(-90 68 68)"/>
+            <g fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M64 7.5h7.5M68.5 4.2l3.3 3.3-3.3 3.3"/>
+              <path d="M63.5 21.3l3.2 3.2-3.2 3.2M68.3 21.3l3.2 3.2-3.2 3.2"/>
+              <path d="M68 45.5v-7.2M64.8 41.5l3.2-3.2 3.2 3.2"/>
+            </g>
+          </svg>
+        </div>
+        <div class="ms">
+          <div class="m"><div class="l">Tagesziel</div><div class="v" id="m1" style="color:var(--ring1)">–</div></div>
+          <div class="m"><div class="l">Verlust-Puffer</div><div class="v" id="m2" style="color:var(--ring2)">–</div></div>
+          <div class="m"><div class="l">Strategien frei</div><div class="v" id="m3" style="color:var(--ring3)">–</div></div>
+        </div>
+      </div>
+      <div id="hPos"></div>
+      <section class="sec"><div class="sh"><h2>Steuerung</h2></div><div class="list" id="hCtl"></div><div class="foot" id="hCtlFoot"></div></section>
+      <section class="sec"><div class="sh"><h2>Meldungen</h2><button class="lnk" data-tab="verlauf" data-go="msg">Alle</button></div><div class="nts" id="hMsg"></div></section>
+      <section class="sec"><div class="sh"><h2>Bots</h2><button class="lnk" data-tab="bots">Alle</button></div><div id="hBots"></div></section>
+    </div>
+  </main>
+
+  <main class="view" id="v-bots" data-title="Bots">
+    <div class="wrap">
+      <div class="lt"><h1>Bots</h1><p class="lead" id="bLead">Tippe auf einen Bot, um zu sehen, was er gerade macht.</p></div>
+      <div class="homewrap"><div class="home" id="grid"></div><div class="flylayer" id="fly"></div></div>
+      <div class="lastmsg" id="lastMsg"></div>
+      <section class="sec"><div class="sh"><h2>Unterhaltung</h2></div><div class="chat" id="chat"></div></section>
+      <section class="sec"><div class="sh"><h2>Ablauf eines Kaufs</h2></div><div class="list" id="flow"></div><div class="foot">Lern-Bot, Strategie-Bot und Markt-Trend arbeiten nebenher und greifen in diese Schritte ein.</div></section>
+    </div>
+  </main>
+
+  <main class="view" id="v-strat" data-title="Strategien">
+    <div class="wrap">
+      <div class="lt"><h1>Strategien</h1><p class="lead" id="stLead"></p></div>
+      <section class="sec tight"><div class="head">Freigegeben</div><div id="stFree"></div><div class="foot" id="stFreeFoot"></div></section>
+      <section class="sec tight"><div class="head">Gesperrt</div><div id="stBlocked"></div></section>
+      <section class="sec tight"><div class="head">Schnelle Muster im 15-Minuten-Chart</div><div id="stFast"></div><div class="foot" id="stFastFoot"></div></section>
+    </div>
+  </main>
+
+  <main class="view" id="v-markt" data-title="Markt">
+    <div class="wrap">
+      <div class="lt"><h1>Markt</h1><p class="lead">Live-Kurse von Bitvavo, alle 5 Sekunden neu.</p></div>
+      <div class="tiles" id="mkTrend"></div>
+      <div class="foot" id="mkTrendFoot"></div>
+      <section class="sec tight"><div class="head">Meiste Umsätze in 24 Stunden</div><div class="list" id="mkList"></div></section>
+    </div>
+  </main>
+
+  <main class="view" id="v-verlauf" data-title="Verlauf">
+    <div class="wrap">
+      <div class="lt"><h1>Verlauf</h1></div>
+      <div class="seg" id="vlSeg"><button data-seg="msg">Meldungen</button><button data-seg="trades">Trades</button><button data-seg="sig">Signale</button><span class="thumb"></span></div>
+      <div id="vlBody" style="margin-top:16px"></div>
+    </div>
+  </main>
+
+  <nav id="tabs" aria-label="Bereiche">
+    <button data-tab="home" class="on"><span>Übersicht</span></button>
+    <button data-tab="bots"><span>Bots</span><i class="bdg" id="tbBots" hidden></i></button>
+    <button data-tab="strat"><span>Strategien</span></button>
+    <button data-tab="markt"><span>Markt</span></button>
+    <button data-tab="verlauf"><span>Verlauf</span></button>
+  </nav>
+</div>
+
+<div id="backdrop"></div>
+<section id="sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="shT" aria-hidden="true">
+  <div class="hd"><span class="grab"></span><div class="t" id="shT"></div><button class="x" id="shX" aria-label="Schließen"></button></div>
+  <div class="bd" id="shB"></div>
+</section>
+<div id="alert" role="alertdialog" aria-modal="true" aria-labelledby="alT"><div class="al"><div class="tx"><h3 id="alT"></h3><p id="alM"></p></div><div class="bt" id="alB"></div></div></div>
+<div id="island" role="status" aria-live="polite"><span id="isI"></span><span class="itx"><span id="isT"></span><span id="isM"></span></span></div>
+<div id="setup" hidden>
+  <div class="su">
+    <span class="ico" id="suIco"></span>
+    <h1>Bot verbinden</h1>
+    <p>Öffne am besten einmal den Link aus dem Chat. Oder trag hier den Namen deines Status-Kanals ein. Er steht in der config.json auf deinem PC (ntfy_status_kanal).</p>
+    <input id="kanal" placeholder="bvtrader-app-…" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button class="btn fill" id="save">Verbinden</button>
   </div>
-
-  <div class="hero wait" id="hero"><div class="dot"></div><div><b id="heroT">Verbinde …</b><small id="heroS">Warte auf das erste Lebenszeichen des Bots</small></div></div>
-
-  <div class="grid">
-    <div class="kpi"><div class="l">Handel</div><div class="v" id="kHandel">–</div></div>
-    <div class="kpi"><div class="l">Guthaben (live)</div><div class="v" id="kEur">–</div></div>
-    <div class="kpi"><div class="l">Heute / Ziel +0,5 %</div><div class="v" id="kHeute">–</div></div>
-    <div class="kpi"><div class="l">Ergebnis gesamt</div><div class="v" id="kGes">–</div></div>
-  </div>
-
-  <div class="card"><h2>Letzte Meldungen <span class="sub">neueste oben</span></h2><div class="chat" id="meld"><div class="empty">Noch keine Meldungen.</div></div></div>
-
-  <div class="card"><h2>Steuerung</h2><div class="ctl" id="ctl"></div><div class="note" id="ctlNote"></div></div>
-
-  <div class="card"><h2>Wartet auf deine Bestätigung</h2><div id="vor"><div class="empty">Kein Kaufvorschlag offen.</div></div></div>
-
-  <div class="card"><h2>Strategien – der Lern-Bot wählt die besten <span class="sub" id="stSub"></span></h2><div id="strat"><div class="empty">Das Strategie-Labor rechnet gerade …</div></div></div>
-
-  <div class="card"><h2>Markt-Trend BTC/ETH · Tageschart <span class="sub" id="trSub"></span></h2><div id="trend"><div class="empty">Lade Tageskerzen …</div></div></div>
-
-  <div class="card"><h2>Offene Position</h2><div id="pos" class="posbox"><div class="empty">Keine offene Position.</div></div></div>
-
-  <div class="card"><h2>Was der Lern-Bot gelernt hat <span class="sub" id="lernSub"></span></h2><div id="lern"><div class="empty">Der Lern-Bot lernt einmal pro Stunde – die erste Runde kommt gleich.</div></div></div>
-
-  <div class="card"><h2>Die <span id="botsN">13</span> Bots <span class="sub" id="botsSub"></span></h2><div class="bots" id="bots"></div></div>
-
-  <div class="card"><h2>So sprechen die Bots miteinander <span class="sub">neueste oben</span></h2><div class="chat" id="chat"><div class="empty">Noch keine Nachrichten.</div></div></div>
-
-  <div class="card"><h2>Letzte Signale</h2><div id="sig"><div class="empty">Noch keine Signale.</div></div></div>
-
-  <div class="card"><h2>Live-Kurse (Bitvavo)</h2><div class="tick" id="tick"><span>Lade …</span></div><div class="err" id="pErr"></div></div>
-
-  <div class="card"><h2>Letzte Trades</h2><div id="trades"><div class="empty">Noch keine Trades.</div></div></div>
-
-  <footer id="foot">
-    Kurse kommen live von Bitvavo (alle 10 s). Der Bot-Status kommt vom Monitor auf deinem PC: Er meldet sich alle paar Minuten und sofort bei Käufen, Verkäufen und Signalen.
-    Kommt länger nichts, ist der PC aus oder der Monitor gestoppt – ein offener Kauf bleibt dann durch den Stop-Loss bei Bitvavo geschützt.
-  </footer>
 </div>
 
 <script>
 (function(){
   "use strict";
+  /* ---------- Kanäle (aus der Adresse, sonst aus dem Speicher) ---------- */
   var SERVER = "__NTFY_SERVER__".indexOf("__") === 0 ? "https://ntfy.sh" : "__NTFY_SERVER__";
   var KANAL = "__STATUS_KANAL__", ANTWORT = "__ANTWORT_KANAL__";
   var LS = "bvbot_kanal", LSA = "bvbot_antwort";
-  function store(k, v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k, v);}catch(e){ return null; } }
-  // Kanaele aus der Adresse (#k=..&a=.. oder ?k=..&a=..). Sie bleiben in der Adresse stehen,
-  // damit ein Symbol auf dem iPhone-Startbildschirm sie mitnimmt (eigener Speicher!).
+  function store(k, v){ try{ if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); }catch(e){ return null; } }
+  // Kanäle bleiben in der Adresse stehen, damit ein Symbol auf dem iPhone-Startbildschirm sie mitnimmt.
   var src = location.hash + "&" + location.search;
   var hk = src.match(/[#&?]k=([A-Za-z0-9_-]+)/), ha = src.match(/[#&?]a=([A-Za-z0-9_-]+)/);
   if (hk) store(LS, hk[1]);
@@ -163,302 +506,824 @@
   if (ha && (ANTWORT.indexOf("__") === 0 || !ANTWORT)) ANTWORT = ha[1];
   if (KANAL.indexOf("__") === 0) KANAL = store(LS) || "";
   if (ANTWORT.indexOf("__") === 0 || !ANTWORT) ANTWORT = store(LSA) || "";
+  var NTFY = SERVER.replace(/\/$/, ""), BV = "https://api.bitvavo.com/v2";
 
+  /* ---------- Helfer ---------- */
   var $ = function(id){ return document.getElementById(id); };
-  var SETUPS = {breakout:"Ausbruch", ema_cross:"EMA-Kreuzung", rsi_bounce:"RSI-Erholung"};
-  var status = null, prices = {}, changes = {}, lastStatusFetch = 0, statusErr = "";
+  function qs(s, r){ return (r || document).querySelector(s); }
+  function qsa(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  var RM = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  function num(x, d){ return Number(x).toLocaleString("de-DE", {minimumFractionDigits:d, maximumFractionDigits:d}); }
+  function eur(x, d){ return (x == null || isNaN(x)) ? "–" : num(x, d == null ? 2 : d) + " €"; }
+  function pr(x){ if (x == null || isNaN(x)) return "–"; var a = Math.abs(x), d = a >= 1000 ? 2 : a >= 10 ? 3 : a >= 1 ? 4 : a >= 0.01 ? 5 : 7;
+    return Number(x).toLocaleString("de-DE", {minimumFractionDigits:Math.min(2, d), maximumFractionDigits:d}); }
+  function sgn(x, d){ if (x == null || isNaN(x)) return "–"; var s = num(Math.abs(x), d); if (!/[1-9]/.test(s)) return num(0, d); return (x > 0 ? "+" : "−") + s; }
+  function pct(x, d){ return x == null || isNaN(x) ? "–" : sgn(x, d == null ? 2 : d) + " %"; }
+  function cls(x){ return x > 0 ? "up" : x < 0 ? "dn" : ""; }
+  function esc(t){ return String(t == null ? "" : t).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+  function pad(n){ return (n < 10 ? "0" : "") + n; }
+  function hm(ms){ var d = new Date(ms); return pad(d.getHours()) + ":" + pad(d.getMinutes()); }
+  function todayStr(){ var x = new Date(); return x.getFullYear() + "-" + pad(x.getMonth() + 1) + "-" + pad(x.getDate()); }
+  function sameDay(a, b){ var x = new Date(a), y = new Date(b); return x.toDateString() === y.toDateString(); }
+  function dayWord(ms){ var now = Date.now(); if (sameDay(ms, now)) return "heute"; if (sameDay(ms, now - 864e5)) return "gestern";
+    return "am " + new Date(ms).toLocaleDateString("de-DE", {day:"numeric", month:"short"}); }
+  function ago(ms){ var s = Math.max(0, Math.round((Date.now() - ms) / 1000)); if (s < 45) return "gerade eben"; var m = Math.round(s / 60);
+    if (m < 60) return "vor " + m + " Min."; var h = Math.floor(m / 60); if (h < 24) return "vor " + h + " Std."; return dayWord(ms) + " um " + hm(ms); }
+  function left(ms){ var s = Math.max(0, Math.round((ms - Date.now()) / 1000)); var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
+    return h ? h + " Std. " + pad(m) + " Min." : m + ":" + pad(x); }
+  function sym(m){ return String(m || "").replace(/-EUR$/, ""); }
+  function cap1(s){ return s.charAt(0).toUpperCase() + s.slice(1); }
+  function mio(x){ if (!x) return "–"; return x >= 1e6 ? num(x / 1e6, 1) + " Mio. €" : x >= 1e3 ? num(x / 1e3, 0) + " Tsd. €" : eur(x, 0); }
+  function setHTML(el, h){ if (el && el._h !== h){ el.innerHTML = h; el._h = h; return true; } return false; }
+  function setText(el, t){ if (el && el.textContent !== t) el.textContent = t; }
+  function haptic(){ try{ if (navigator.vibrate) navigator.vibrate(8); }catch(e){} }
+  // Texte vom Bot sind ohne Umlaute geschrieben – für die Anzeige verschönern
+  var FIX = [["fuer","für"],["Fuer","Für"],["ueber","über"],["Ueber","Über"],["Gebuehr","Gebühr"],["aerkte","ärkte"],["waehl","wähl"],["Waehl","Wähl"],
+    ["geprueft","geprüft"],["pruef","prüf"],["Pruef","Prüf"],["naechst","nächst"],["Naechst","Nächst"],["Aender","Änder"],["aender","änder"],["Schluessel","Schlüssel"],
+    ["verfuegbar","verfügbar"],["laeuft","läuft"],["Kaeuf","Käuf"],["kaeuf","käuf"],["zurueck","zurück"],["Rueck","Rück"],["rueck","rück"],["hoechst","höchst"],
+    ["Hoechst","Höchst"],["groess","größ"],["moeglich","möglich"],["Moeglich","Möglich"],["ausgeloest","ausgelöst"],["geloescht","gelöscht"],["Gruende","Gründe"],
+    ["gruende","gründe"],["taeglich","täglich"],["Taeglich","Täglich"],["staerk","stärk"],["Staerk","Stärk"],["Schwaech","Schwäch"],["frueh","früh"],["Frueh","Früh"],
+    ["muess","müss"],["koenn","könn"],["Koenn","Könn"],["waere","wäre"],["haette","hätte"],["Umsaetz","Umsätz"],["umsaetz","umsätz"],["Taeg","Täg"],["erhoeh","erhöh"],["Erhoeh","Erhöh"]];
+  function clean(t){ t = String(t == null ? "" : t); FIX.forEach(function(f){ t = t.split(f[0]).join(f[1]); });
+    return t.replace(/\s*\|\s*/g, "\n")
+      .replace(/(\d)\.(\d+)(?![\d.])/g, "$1,$2")          // 8.38 -> 8,38 (Datumsangaben wie 04.12. bleiben)
+      .replace(/(\d)\s?EUR\b/g, "$1 €")                   // 8,38 EUR -> 8,38 €
+      .replace(/(\d)\s?%/g, "$1 %")                        // -1,66% -> -1,66 %
+      .replace(/(^|[\s(:])-(\d)/g, "$1−$2"); }              // echtes Minus
+  // Vom Bot gekürzte Texte sauber am Wortende abschneiden
+  function trunc(t, n){ t = clean(t); if (t.length < (n || 44)) return t; var i = t.lastIndexOf(" ", t.length - 2); return (i > 20 ? t.slice(0, i) : t).replace(/[,:;\-–]+$/, "") + " …"; }
 
-  function eur(x, d){ if (x == null || isNaN(x)) return "–"; return Number(x).toLocaleString("de-DE",{minimumFractionDigits:d==null?2:d,maximumFractionDigits:d==null?2:d}) + " €"; }
-  function pr(x){ if (x == null || isNaN(x)) return "–"; var a=Math.abs(x); var d = a>=1000?2:a>=1?4:6; return Number(x).toLocaleString("de-DE",{maximumFractionDigits:d,minimumFractionDigits:Math.min(2,d)}); }
-  function sgn(x, d){ if (x == null || isNaN(x)) return "–"; return (x>0?"+":"") + Number(x).toLocaleString("de-DE",{minimumFractionDigits:d,maximumFractionDigits:d}); }
-  function cls(x){ return x>0 ? "pos" : x<0 ? "neg" : ""; }
-  function ago(ms){ var s=Math.max(0,Math.round((Date.now()-ms)/1000)); if(s<60) return "vor "+s+" s"; var m=Math.round(s/60); if(m<60) return "vor "+m+" Min."; var h=Math.floor(m/60); return "vor "+h+" Std. "+(m%60)+" Min."; }
-  function left(ms){ var s=Math.max(0,Math.round((ms-Date.now())/1000)); var h=Math.floor(s/3600), m=Math.floor(s%3600/60), x=s%60; return h? h+" Std. "+m+" Min." : m+":"+(x<10?"0":"")+x+" Min."; }
-  function hm(ms){ var d=new Date(ms); return d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}); }
-  function esc(t){ return String(t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
+  /* ---------- Symbole ---------- */
+  var IC = {
+    funnel:'<path d="M4 5.5h16l-6.2 7.2v5.2L10.2 20v-7.3z"/>',
+    search:'<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/>',
+    target:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1" fill="currentColor"/>',
+    sim:'<path d="M3.8 12a8.2 8.2 0 1 0 2.4-5.8"/><path d="M3.5 4.4v4.1h4.1"/><path d="M12 8v4.2l2.8 1.8"/>',
+    euro:'<path d="M17.6 7.3A6.4 6.4 0 1 0 17.6 16.7"/><path d="M4.6 10.4h9M4.6 13.6h9"/>',
+    shield:'<path d="M12 3.2l7 2.8v5.3c0 4.3-2.9 7.7-7 9.5-4.1-1.8-7-5.2-7-9.5V6z"/><path d="M8.8 12.2l2.2 2.2 4.3-4.4"/>',
+    bell:'<path d="M6.2 16.5v-5.2a5.8 5.8 0 0 1 11.6 0v5.2l1.7 2H4.5z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
+    check:'<circle cx="12" cy="12" r="8.5"/><path d="M8.2 12.4l2.6 2.6 5-5.2"/>',
+    tick:'<path d="M5.5 12.5l4.2 4.2L18.5 7.5"/>',
+    swap:'<path d="M4 8.5h15M15.5 5l3.5 3.5-3.5 3.5"/><path d="M20 15.5H5M8.5 12L5 15.5 8.5 19"/>',
+    eye:'<path d="M2.5 12s3.6-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.6 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+    doc:'<path d="M6.5 3.5h7.5l4 4v13h-11.5z"/><path d="M13.5 3.5V8h4.5"/><path d="M9.5 12.5h5.5M9.5 16h5.5"/>',
+    spark:'<path d="M11 3.2l1.8 5 5 1.8-5 1.8-1.8 5-1.8-5-5-1.8 5-1.8z" fill="currentColor" stroke="none"/><path d="M18 13.6l.95 2.25 2.25.95-2.25.95L18 20l-.95-2.25-2.25-.95 2.25-.95z" fill="currentColor" stroke="none"/>',
+    trend:'<path d="M3.5 17l5.5-5.5 4 4 7.5-7.5"/><path d="M15.5 8h5v5"/>',
+    trophy:'<path d="M8 4h8v5.5a4 4 0 0 1-8 0z"/><path d="M8 6H5.2c0 2.6 1.3 4 2.9 4.3M16 6h2.8c0 2.6-1.3 4-2.9 4.3"/><path d="M12 13.5V17M8.5 20.5h7M9.5 17h5"/>',
+    rings:'<circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="4.6"/>',
+    grid:'<rect x="4" y="4" width="6.6" height="6.6" rx="1.9"/><rect x="13.4" y="4" width="6.6" height="6.6" rx="1.9"/><rect x="4" y="13.4" width="6.6" height="6.6" rx="1.9"/><rect x="13.4" y="13.4" width="6.6" height="6.6" rx="1.9"/>',
+    chart:'<path d="M3.5 17.5l5-5 4 3.5 7.5-8"/><path d="M3.5 20.5h17"/>',
+    clock:'<circle cx="12" cy="12" r="8.6"/><path d="M12 7.4V12l3 2"/>',
+    x:'<path d="M6 6l12 12M18 6L6 18"/>',
+    pc:'<rect x="3.5" y="5" width="17" height="11" rx="1.8"/><path d="M9 20h6M12 16v4"/>',
+    warn:'<path d="M12 4.2l8.8 15.3H3.2z"/><path d="M12 10.2v3.8M12 17v.01"/>',
+    lock:'<rect x="5.5" y="10.5" width="13" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>',
+    wave:'<path d="M3 12h3l2.5-6 4 12 3-8 2 2h3.5"/>'
+  };
+  function svg(n, cl){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"' + (cl ? ' class="' + cl + '"' : "") + ">" + (IC[n] || "") + "</svg>"; }
+  function chev(){ return '<svg class="chev" viewBox="0 0 8 14" aria-hidden="true"><path d="M1.2 1.2L6.8 7l-5.6 5.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'; }
+  function grad(c){ return "background:linear-gradient(160deg," + c[0] + "," + c[1] + ")"; }
 
-  // ---------- Daten holen
+  /* ---------- Die Bots ---------- */
+  var BOTS = [
+    {k:"markt", n:"Markt-Wähler", r:"Wählt die Coins aus", c:["#0A84FF","#5E5CE6"], i:"funnel", von:[], an:["scan","strat"],
+     d:"Sucht jede Stunde die Coins mit dem meisten Umsatz auf Bitvavo heraus. Nur wo viel gehandelt wird, kann der Bot schnell und zu fairen Preisen kaufen und verkaufen."},
+    {k:"scan", n:"Scanner", r:"Sucht nach Signalen", c:["#40C8E0","#0A6CFF"], i:"search", von:["markt","lern"], an:["plan"],
+     d:"Prüft drei Sekunden nach jedem 15-Minuten-Schluss alle ausgewählten Coins auf drei schnelle Muster: Ausbruch, EMA-Kreuzung und RSI-Erholung. Findet er eins, bekommt es der Planer."},
+    {k:"plan", n:"Planer", r:"Setzt Stop-Loss und Ziel", c:["#FFB340","#FF6A00"], i:"target", von:["scan"], an:["sim"],
+     d:"Legt für jedes Signal fest, zu welchem Kurs gekauft wird, wo der Stop-Loss liegt und wo das Ziel ist. Die Abstände richten sich danach, wie stark der Coin gerade schwankt."},
+    {k:"sim", n:"Zeitmaschine", r:"Schätzt die Chancen", c:["#BF5AF2","#5E5CE6"], i:"sim", von:["plan","lern"], an:["size"],
+     d:"Spielt den geplanten Trade 2000-mal mit echten Kursbewegungen aus der Vergangenheit durch und schätzt, wie oft zuerst das Ziel und wie oft zuerst der Stop-Loss erreicht wird."},
+    {k:"size", n:"Budget", r:"Rechnet die Kaufgröße", c:["#34D673","#0B9446"], i:"euro", von:["sim"], an:["risk"],
+     d:"Rechnet aus, für wie viel gekauft wird: so viel, dass beim Stop-Loss höchstens 2 % deines Kontos verloren gehen. Nie mehr als das freie Guthaben."},
+    {k:"risk", n:"Risiko-Wächter", r:"Sagt PASS oder BLOCK", c:["#FF5A50","#C4122F"], i:"shield", von:["size","lern"], an:["melder"],
+     d:"Gibt jedem Trade ein PASS oder BLOCK. Er prüft Verlustgrenzen, das Tageslimit, die Mindestorder von Bitvavo, die Gebühren und ob sich der Trade laut Lern-Bot überhaupt lohnt."},
+    {k:"melder", n:"Melder", r:"Schickt dir Meldungen", c:["#FF6B81","#FF2D55"], i:"bell", von:["risk","pos","lern"], an:["best"],
+     d:"Schickt dir Meldungen aufs Handy und in diese App: Käufe, Verkäufe, ausgelöste Stop-Loss und alles, was der Lern-Bot ändert."},
+    {k:"best", n:"Bestätigung", r:"Wartet auf dein OK", c:["#3DDB6B","#1E8E3E"], i:"check", von:["melder"], an:["haendler"],
+     d:"Darf die Automatik ein Signal nicht selbst kaufen, wartet dieser Bot auf dein OK. Ein Kaufvorschlag gilt 10 Minuten."},
+    {k:"haendler", n:"Händler", r:"Kauft bei Bitvavo", c:["#2D8CFF","#0040DD"], i:"swap", von:["best","strat"], an:["pos"],
+     d:"Kauft bei Bitvavo und legt sofort den Stop-Loss direkt bei Bitvavo an. So bleibt jeder Kauf geschützt, auch wenn dein PC aus ist."},
+    {k:"pos", n:"Positions-Wächter", r:"Passt auf offene Käufe auf", c:["#FFD60A","#FF9500"], i:"eye", von:["haendler"], an:["bericht"],
+     d:"Schaut alle 2 Sekunden auf offene Käufe. Er verkauft am Ziel, wenn die Strategie es sagt oder wenn die Zeit abläuft, und bemerkt sofort, wenn der Stop-Loss ausgelöst hat."},
+    {k:"bericht", n:"Alarm & Bericht", r:"Führt das Journal", c:["#98989F","#48484A"], i:"doc", von:["pos"], an:["lern"],
+     d:"Schreibt jeden Trade ins Journal und schickt dir jeden Morgen um 7 Uhr den Bericht vom Vortag."},
+    {k:"lern", n:"Lern-Bot", r:"Lernt aus jedem Ergebnis", c:["#FF6EC7","#7B61FF"], i:"spark", von:["bericht","scan"], an:["scan","strat","risk"],
+     d:"Wertet jede Stunde alle Signale aus und lernt aus Gewinnen und Verlusten. Er stellt Stop-Loss und Ziel neu ein, sperrt Muster und Coins, die verlieren, und gibt sie wieder frei, wenn sie besser werden. Jede Nacht um 01:05 testet er alle Strategien neu."},
+    {k:"trend", n:"Markt-Trend", r:"Beobachtet BTC und ETH", c:["#30D158","#00A3A3"], i:"trend", von:[], an:["strat"],
+     d:"Beobachtet Bitcoin und Ethereum im Tageschart. Liegen sie über ihrem 50-Tage-Durchschnitt, finden Trend-Strategien leichter Signale."},
+    {k:"strat", n:"Strategie-Bot", r:"Handelt die besten Strategien", c:["#FFD426","#FF9500"], i:"trophy", von:["lern","markt","trend"], an:["haendler"],
+     d:"Prüft nach jedem 4-Stunden-Schluss alle freigegebenen Strategien auf den 20 umsatzstärksten Coins. Gibt es mehrere Signale, nimmt er zuerst die beste Strategie."}
+  ];
+  var BOT = {}; BOTS.forEach(function(b){ BOT[b.k] = b; });
+  function mini(b){ b = b || BOT.melder; return '<span class="mini" style="' + grad(b.c) + '">' + svg(b.i) + "</span>"; }
+  function bname(k){ return BOT[k] ? BOT[k].n : String(k || ""); }
+  var FLOW = [["markt","wählt die Coins mit dem meisten Umsatz"],["scan","findet ein Signal"],["plan","setzt Kaufkurs, Stop-Loss und Ziel"],
+    ["sim","schätzt die Chancen"],["size","rechnet die Kaufgröße aus"],["risk","sagt PASS oder BLOCK"],["melder","schickt dir die Meldung"],
+    ["best","wartet auf dein OK, wenn die Automatik nicht darf"],["haendler","kauft und legt den Stop-Loss an"],["pos","passt auf und verkauft"],
+    ["bericht","schreibt alles ins Journal"],["lern","lernt aus dem Ergebnis"]];
+
+  /* ---------- Strategien ---------- */
+  var SETUPS = {breakout:"Ausbruch (15 Min.)", ema_cross:"EMA-Kreuzung (15 Min.)", rsi_bounce:"RSI-Erholung (15 Min.)"};
+  var SINFO = {
+    trend_d:{iv:"Tageschart", e:"Der Tagesschluss steigt über den Durchschnitt der letzten 50 Tage.", a:"Ein Tagesschluss fällt wieder unter diesen Durchschnitt.", i:"Steigende Coins steigen oft weiter. Die Strategie steigt ein, wenn ein Trend beginnt, und bleibt dabei, solange er hält."},
+    ausbruch_d:{iv:"Tageschart", e:"Der Kurs schließt über dem höchsten Kurs der letzten 20 Tage.", a:"Der Kurs fällt unter das Tief der letzten 10 Tage.", i:"Macht ein Coin ein neues Hoch, kommt oft noch mehr Schwung nach."},
+    ema_d:{iv:"Tageschart", e:"Der schnelle Durchschnitt (20 Tage) kreuzt den langsamen (50 Tage) nach oben.", a:"Der schnelle Durchschnitt fällt wieder unter den langsamen.", i:"Kreuzen sich die Durchschnitte nach oben, dreht der Trend meist ins Plus."},
+    ruecksetzer_d:{iv:"Tageschart", e:"Der Coin liegt über seinem 100-Tage-Durchschnitt und ist kurz stark gefallen (RSI-2 unter 10).", a:"Der Kurs schließt wieder über dem 5-Tage-Durchschnitt, spätestens nach 10 Tagen.", i:"Kauft kurze Schwächephasen in einem Aufwärtstrend."},
+    trend_4h:{iv:"4-Stunden-Chart", e:"Der 20er-Durchschnitt kreuzt den 50er nach oben, und der Kurs liegt über dem 200er-Durchschnitt.", a:"Der 20er fällt wieder unter den 50er.", i:"Wie die Trend-Strategie im Tageschart, nur schneller."},
+    ausbruch_4h:{iv:"4-Stunden-Chart", e:"Der Kurs schließt über dem Hoch der letzten 30 Kerzen (5 Tage) und liegt über dem 200er-Durchschnitt.", a:"Der Kurs fällt unter das Tief der letzten 15 Kerzen.", i:"Nimmt neue Hochs im 4-Stunden-Chart mit."},
+    ruecksetzer_4h:{iv:"4-Stunden-Chart", e:"Kurzer Rückgang (RSI-2 unter 10), während der Kurs über dem 200er-Durchschnitt liegt.", a:"Der Kurs schließt wieder über dem 5er-Durchschnitt, spätestens nach 2 Tagen.", i:"Kauft kurze Dellen in einem Aufwärtstrend."},
+    breakout:{iv:"15-Minuten-Chart", e:"Der Kurs bricht über das Hoch der letzten Stunden.", a:"Am Ziel, am Stop-Loss oder nach 24 Stunden.", i:"Schnelle Ausbrüche mitnehmen."},
+    ema_cross:{iv:"15-Minuten-Chart", e:"Der schnelle Durchschnitt kreuzt den langsamen nach oben.", a:"Am Ziel, am Stop-Loss oder nach 24 Stunden.", i:"Kurze Trendwechsel nach oben erwischen."},
+    rsi_bounce:{iv:"15-Minuten-Chart", e:"Nach einem kurzen Absturz dreht der Kurs wieder nach oben.", a:"Am Ziel, am Stop-Loss oder nach 24 Stunden.", i:"Erholungen nach Übertreibungen nutzen."}
+  };
+  function stratRow(k){ var T = status && status.strat; return T && T.s && T.s[k]; }
+  function setupName(k){ if (SETUPS[k]) return SETUPS[k]; var v = stratRow(k); return v ? v[0] : k; }
+  function reasonText(r){ r = String(r || "");
+    if (/^zu wenig Trades/i.test(r)) return "Zu wenig Test-Trades für ein sicheres Urteil.";
+    if (/^zu wenig Gewinn/i.test(r)) return "Bringt nach Gebühren zu wenig Gewinn.";
+    if (/^lebt nur/i.test(r)) return "Der Gewinn hängt an wenigen Glückstreffern.";
+    if (/^zuletzt/i.test(r)) return "Lief zuletzt nicht mehr gut.";
+    if (/^Gewinnfaktor/i.test(r)) return "Die Gewinne sind zu klein im Vergleich zu den Verlusten.";
+    if (/^echte Trades/i.test(r)) return "Die echten Trades liefen schlecht.";
+    return r ? clean(r) : "Erfüllt die Regeln des Lern-Bots gerade nicht."; }
+
+  /* ---------- Zustand ---------- */
+  var status = null, prices = {}, changes = {}, tick24 = {}, lastStatusFetch = 0, statusErr = "";
+  var daily = {}, sparks = {}, sparkT = {}, names = {}, chartCache = {};
+  var tab = store("bv_tab") || "home", segV = store("bv_seg") || "msg", chartRange = "1T";
+  var sheetKey = null, scrubbing = false, pend = {}, lastAlive = "", lastFocus = null;
+  var TABS = ["home","bots","strat","markt","verlauf"];
+  if (TABS.indexOf(tab) < 0) tab = "home";
+  var SEEN = {}; try{ SEEN = JSON.parse(store("bv_seen_" + KANAL) || "{}") || {}; }catch(e){ SEEN = {}; }
+  function saveSeen(){ store("bv_seen_" + KANAL, JSON.stringify(SEEN)); }
+  var lastMsgT = +(store("bv_lm_" + KANAL) || 0), lastFeedT = 0;
+  try{ var nm = JSON.parse(store("bv_names") || "null"); if (nm && Date.now() - nm.t < 7 * 864e5) names = nm.n || {}; }catch(e){}
+
+  function alive(){
+    if (!KANAL) return "setup";
+    if (!status) return lastStatusFetch ? "off" : "wait";
+    if (status.gestoppt) return "stopped";
+    return Date.now() - status.t > Math.max(25, (status.status_min || 15) * 2.5) * 60000 ? "off" : "live";
+  }
+  function botState(k){ if (alive() !== "live") return "off"; var d = (status.mod || {})[k]; if (!d || !d.t) return "off"; return status.t - d.t <= 180000 ? "work" : "ready"; }
+  function stateCap(st){ return st === "work" ? '<span class="cap g">Arbeitet gerade</span>' : st === "ready" ? '<span class="cap b">Bereit</span>' : alive() === "live" ? '<span class="cap n">Noch nicht aktiv</span>' : '<span class="cap n">Pausiert</span>'; }
+  function konto(){ if (!status) return null; var M = status.mengen; if (M){ var s = 0; Object.keys(M).forEach(function(k){ s += k === "EUR" ? M[k] : (prices[k + "-EUR"] || 0) * M[k]; }); return s; } return status.kw != null ? status.kw : status.eur; }
+  function lostToday(){ var d = todayStr(); return -(((status && status.j && status.j.letzte) || []).filter(function(t){ return t.d === d && t.r < 0; }).reduce(function(a, t){ return a + t.r; }, 0)); }
+  function freeStrat(){ var S = status || {}, T = S.strat || {}, L = S.lern || {}, total = 0, free = 0;
+    Object.keys(T.s || {}).forEach(function(k){ total++; if (T.s[k][1] === "frei") free++; });
+    Object.keys(L.s || {}).forEach(function(k){ total++; if (L.s[k][0] !== "gesperrt") free++; });
+    return {free:free, total:total}; }
+  function posVal(p){ var live = prices[p.m], menge = parseFloat(p.menge); return live ? live * menge * (1 - 0.0025) : null; }
+  function nameOf(m){ return names[sym(m)] || ""; }
+  var KNOWN = {BTC:["#F7A23B","#D9700A"], ETH:["#9AA8FF","#5160D6"], XRP:["#4C5562","#1F242B"], SOL:["#9C6BFF","#14C8A8"], ADA:["#4F8BFF","#1C4ED8"], DOGE:["#E1C46B","#B8932B"]};
+  function coinBadge(m){ var s = sym(m), c = KNOWN[s]; if (!c){ var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 360; c = ["hsl(" + h + ",68%,56%)", "hsl(" + ((h + 38) % 360) + ",72%,38%)"]; }
+    return '<span class="coin" style="' + grad(c) + (s.length > 4 ? ";font-size:10px" : "") + '">' + esc(s.slice(0, 5)) + "</span>"; }
+  function msgBot(t){ t = String(t || "");
+    if (/Lern-Bot/.test(t)) return "lern"; if (/^Nicht gekauft|ACHTUNG|fehlgeschlagen/.test(t)) return "risk";
+    if (/gekauft|Gekauft/.test(t)) return "haendler"; if (/Stop-Loss|Ziel erreicht|Zeit abgelaufen|Verkauf|Verkauft|Ausstieg|Trend vorbei/.test(t)) return "pos";
+    if (/Bericht/.test(t)) return "bericht"; if (/Signal/.test(t)) return "scan"; if (/Handel|Automatik/.test(t)) return "best"; return "melder"; }
+  function msgTone(t){ return /^(Nicht gekauft|Stop-Loss|ACHTUNG|Kauf fehlgeschlagen|Automatischer Kauf fehlgeschlagen|Befehl fehlgeschlagen|Verkauf fehlgeschlagen)/.test(t) ? "bad"
+    : /^(Ziel erreicht|Gekauft|Automatisch gekauft)/.test(t) ? "ok" : ""; }
+  function noteText(n){ n = String(n || "").replace(/^auto:\s*/, "");
+    if (/^Stop-Loss/.test(n)) return "Stop-Loss ausgelöst"; if (/Not-Stop/.test(n)) return "Not-Stop ausgelöst"; if (/^Verkauf per App/.test(n)) return "Per App verkauft";
+    if (/^Strategie-Ausstieg/.test(n)) return "Ausstieg nach Strategie"; if (/^Ziel/.test(n)) return "Ziel erreicht"; if (/^Zeit/.test(n)) return "Zeit abgelaufen";
+    if (/^Trend vorbei/.test(n)) return "Trend vorbei"; return clean(n) || "Verkauft"; }
+
+  /* ---------- Listen-Bausteine ---------- */
+  function li(t, s, v, open, lead){
+    return '<div class="row' + (open ? " tap" : "") + (lead ? " ic" : "") + '"' + (open ? ' role="button" tabindex="0" data-open="' + esc(open) + '"' : "") + ">" + (lead || "") +
+      '<div class="main"><div class="ti">' + t + "</div>" + (s ? '<div class="st">' + s + "</div>" : "") + "</div>" +
+      (v != null && v !== "" ? '<span class="vr">' + v + "</span>" : "") + (open ? chev() : "") + "</div>"; }
+  function list(rows){ return '<div class="list">' + rows.join("") + "</div>"; }
+  function empty(t){ return '<div class="list"><div class="empty">' + t + "</div></div>"; }
+  function blk(title, inner){ return '<div class="blk"><div class="sh"><h3>' + title + "</h3></div>" + inner + "</div>"; }
+  function medal(i){ return '<span class="medal m' + (i < 3 ? i + 1 : "x") + '">' + (i + 1) + "</span>"; }
+  function lockMedal(){ return '<span class="medal lock">' + svg("lock") + "</span>"; }
+  function capPB(r){ return r === "PASS" ? '<span class="cap g">PASS</span>' : '<span class="cap r">BLOCK</span>'; }
+  function notif(m){ return '<div class="nt tap" role="button" tabindex="0" data-nt="1">' + mini(BOT[msgBot(m.ti)]) + '<div class="c"><div class="h"><b>' + esc(clean(m.ti)) +
+      '</b><span data-ago="' + m.t + '"></span></div><p>' + esc(clean(m.tx)) + "</p></div></div>"; }
+
+  /* ---------- Übersicht ---------- */
+  var RING = [{id:"r1", r:60.5}, {id:"r2", r:43.5}, {id:"r3", r:26.5}];
+  function setRing(i, p){ var el = $(RING[i].id), C = 2 * Math.PI * RING[i].r;
+    if (!el._init){ el.style.strokeDasharray = C.toFixed(2); el.style.strokeDashoffset = C.toFixed(2); el._init = 1; el.getBoundingClientRect(); }
+    p = Math.max(0, Math.min(1, p || 0)); el.style.strokeDashoffset = (C * (1 - p)).toFixed(2); }
+  function ringVals(){ var S = status || {}, Z = S.ziel, rk = S.risk || {}, fr = freeStrat(), lim = rk.t || 0, rest = Math.max(0, lim - lostToday());
+    return {
+      p1: Z && Z.p ? Math.max(0, Z.ist) / Z.p : 0,
+      v1: Z ? sgn(Z.eur, 2) + "<small>/" + num(Z.soll_eur, 2) + " €</small>" : "–",
+      p2: lim ? rest / lim : 0, rest: rest, lim: lim,
+      v2: lim ? num(rest, 2) + "<small>/" + num(lim, 2) + " €</small>" : "–",
+      p3: fr.total ? fr.free / fr.total : 0, fr: fr,
+      v3: fr.total ? fr.free + "<small>/" + fr.total + "</small>" : "–" }; }
+  function animNum(el, to, fmt){
+    if (!el) return;
+    if (to == null || isNaN(to)){ el._v = null; el.innerHTML = "–"; return; }
+    var from = el._v; if (from === to) return; el._v = to;
+    if (RM){ el.innerHTML = fmt(to); return; }
+    if (from == null) from = 0;
+    var t0 = performance.now(), d = from === 0 ? 1200 : 650;
+    cancelAnimationFrame(el._raf);
+    (function step(now){ var p = Math.min(1, (now - t0) / d), e = 1 - Math.pow(1 - p, 3); el.innerHTML = fmt(from + (to - from) * e); if (p < 1) el._raf = requestAnimationFrame(step); })(t0);
+  }
+  function balFmt(v){ return num(v, 2) + "<small>€</small>"; }
+
+  function renderHome(){
+    var s = alive(), S = status, j = (S && S.j) || {};
+    setText($("hDate"), cap1(new Date().toLocaleDateString("de-DE", {weekday:"long", day:"numeric", month:"long"})));
+    var ban = "";
+    if (s === "off" || s === "stopped"){
+      ban = '<div class="banner tap" role="button" tabindex="0" data-open="status"><span class="bi">' + svg("pc") + '</span><div class="btx"><b>' + (s === "stopped" ? "Bot gestoppt" : "Bot ist offline") +
+        "</b><span>Ist der PC an? " + (S ? 'Zuletzt gemeldet <span data-ago="' + S.t + '"></span>' : "Noch kein Lebenszeichen vom Bot.") + "</span></div>" + chev() + "</div>";
+    } else if (S && S.fehler){
+      ban = '<div class="banner warn tap" role="button" tabindex="0" data-open="status"><span class="bi">' + svg("warn") + '</span><div class="btx"><b>Hinweis vom Bot</b><span>' + esc(clean(S.fehler)) + "</span></div>" + chev() + "</div>";
+    }
+    setHTML($("hBanner"), ban);
+
+    var V = (S && s === "live") ? (S.vor || []).filter(function(v){ return v.bis > Date.now(); }) : [];
+    setHTML($("hVor"), V.map(function(v){
+      return '<div class="card la">' + '<div class="lah">' + mini(BOT.best) + '<div class="lat"><b>Kaufvorschlag</b><span>' + esc(sym(v.m)) + ", " + esc(setupName(v.s)) +
+        '</span></div><span class="cap y num" data-left="' + v.bis + '"></span></div>' +
+        '<div class="pv2"><span class="big">' + eur(v.eur) + '</span><span class="mut">zum Kurs von etwa ' + pr(v.e) + "</span></div>" +
+        (ANTWORT && v.c ? '<button class="btn fill" data-buy="' + esc(v.c) + '" data-m="' + esc(v.m) + '" data-eur="' + v.eur + '">Kaufen</button>'
+          : '<p class="note">Bestätige den Kauf in der Meldung auf deinem Handy.</p>') + "</div>"; }).join(""));
+
+    animNum($("hBal"), konto(), balFmt);
+    var inCoins = 0; if (S && S.mengen) Object.keys(S.mengen).forEach(function(k){ if (k !== "EUR") inCoins += (prices[k + "-EUR"] || 0) * S.mengen[k]; });
+    setHTML($("hBalSub"), S ? '<span class="chip ' + cls(j.heute) + '">Heute ' + sgn(j.heute || 0, 2) + " €</span>" + '<span class="chip">' + eur(S.eur) + " frei</span>" +
+      (inCoins >= 0.01 ? '<span class="chip">' + eur(inCoins) + " in Coins</span>" : "") + '<span class="chip ' + cls(j.gesamt) + '">Gesamt ' + sgn(j.gesamt || 0, 2) + " €</span>" : "");
+
+    var R = ringVals(); setRing(0, R.p1); setRing(1, R.p2); setRing(2, R.p3);
+    setHTML($("m1"), R.v1); setHTML($("m2"), R.v2); setHTML($("m3"), R.v3);
+
+    var P = (S && S.pos) || [];
+    setHTML($("hPos"), P.map(function(p){ return posCard(p, s); }).join(""));
+
+    var cH = S ? S.aktiv : false, cA = S ? S.auto : false;
+    if (pend.handel) cH = pend.handel.want; if (pend.auto) cA = pend.auto.want;
+    setHTML($("hCtl"),
+      swRow("handel", "Handel", cH, pend.handel ? "Wird übertragen …" : cH ? "Der Bot darf kaufen und verkaufen" : "Aus: Der Bot meldet nur noch", !!pend.handel) +
+      swRow("auto", "Automatik", cA, pend.auto ? "Wird übertragen …" : cA ? "Kauft freigegebene Strategien selbst" : "Kauft nur nach deinem OK", !!pend.auto));
+    var rk = (S && S.risk) || null;
+    setHTML($("hCtlFoot"), !ANTWORT ? "Damit die Schalter funktionieren, öffne einmal den Link aus dem Chat." :
+      rk ? "Pro Trade höchstens " + num(rk.p, 0) + " % Verlust (" + eur(rk.v) + "), am Tag höchstens " + eur(rk.t) + ". Offene Käufe behalten immer ihren Stop-Loss." : "");
+
+    var M = ((S && S.msg) || []).slice().sort(function(a, b){ return b.t - a.t; }).slice(0, 3);
+    setHTML($("hMsg"), M.length ? M.map(notif).join("") : '<div class="card empty" style="padding:16px">Hier erscheint, was der Bot kauft, verkauft oder lernt.</div>');
+
+    var act = S && s === "live" ? BOTS.filter(function(b){ return botState(b.k) === "work"; }) : [];
+    var F = sortedFeed(), last = F[F.length - 1];
+    var title = s !== "live" ? "Alle Bots pausiert" : act.length ? listNames(act) + (act.length === 1 ? " arbeitet" : " arbeiten") + " gerade" : "Alle " + BOTS.length + " Bots sind bereit";
+    setHTML($("hBots"), '<div class="list"><div class="row tap" role="button" tabindex="0" data-tab="bots"><span class="stack">' + (act.length ? act : BOTS).slice(0, 4).map(function(b){ return mini(b); }).join("") +
+      '</span><div class="main"><div class="ti">' + esc(title) + "</div>" + (last ? '<div class="st">' + esc(bname(last.a)) + (last.b ? " an " + esc(bname(last.b)) : "") + ': „' + esc(clean(last.x)) + '“</div>' : "") + "</div>" + chev() + "</div></div>");
+  }
+  function listNames(arr){ var n = arr.map(function(b){ return b.n; }); if (n.length <= 2) return n.join(" und "); return n[0] + ", " + n[1] + " und " + (n.length - 2) + " weitere"; }
+  function swRow(k, t, on, sub, busy){
+    return '<div class="row"><div class="main"><div class="ti">' + t + '</div><div class="st">' + sub + '</div></div><button class="sw' + (on ? " on" : "") + (busy ? " busy" : "") +
+      '" role="switch" aria-checked="' + (on ? "true" : "false") + '" aria-label="' + t + '" data-sw="' + k + '"' + (ANTWORT && status ? "" : " disabled") + "></button></div>"; }
+  function posCard(p, s){
+    var live = prices[p.m], val = posVal(p), pl = val != null ? val - p.k : null, plp = pl != null ? pl / p.k * 100 : null;
+    var lo = p.st, hi = p.z || Math.max(p.e + 2 * (p.e - p.st), (live || p.e) * 1.02), span = hi - lo || 1;
+    var ep = Math.max(0, Math.min(100, (p.e - lo) / span * 100)), cp = live ? Math.max(0, Math.min(100, (live - lo) / span * 100)) : ep;
+    var fb = '<span class="fb" style="left:' + Math.min(ep, cp).toFixed(1) + "%;width:" + Math.abs(cp - ep).toFixed(1) + "%;background:" + (cp >= ep ? "var(--green)" : "var(--red)") + '"></span>';
+    return '<div class="card la tap" role="button" tabindex="0" data-open="coin:' + esc(p.m) + '">' +
+      '<div class="lah">' + coinBadge(p.m) + '<div class="lat"><b>' + esc(sym(p.m)) + "</b><span>" + esc(p.sn || (p.art === "trend" ? "Trend" : "Schneller Trade")) + "</span></div>" +
+      '<div class="lar"><b class="' + cls(pl) + '">' + (pl == null ? "–" : sgn(pl, 2) + " €") + '</b><span class="' + cls(pl) + '">' + pct(plp, 1) + "</span></div></div>" +
+      '<div class="track">' + fb + '<i class="en" style="left:' + ep.toFixed(1) + '%"></i><i class="mk" style="left:' + cp.toFixed(1) + '%"></i></div>' +
+      '<div class="trl"><span>Stop-Loss ' + pr(lo) + "</span><span>" + (p.z ? "Ziel " + pr(hi) : "Verkauf nach Regel") + "</span></div>" +
+      '<div class="lam">Gekauft ' + dayWord(p.seit) + " um " + hm(p.seit) + " Uhr für " + eur(p.k) + (val != null ? ", jetzt wert " + eur(val) : "") + "</div>" +
+      (ANTWORT ? '<button class="btn red" data-sell="' + p.seit + '" data-m="' + esc(p.m) + '"' + (s !== "live" ? " disabled" : "") + ">Jetzt verkaufen</button>" : "") + "</div>"; }
+
+  /* ---------- Bots ---------- */
+  function sortedFeed(){ return ((status && status.feed) || []).slice().sort(function(a, b){ return a.t - b.t; }); }
+  function unread(k){ var base = SEEN._base || 0; return sortedFeed().filter(function(f){ return (f.a === k || f.b === k) && f.t > Math.max(base, SEEN[k] || 0); }).length; }
+  function chatHtml(F, emptyText){
+    if (!F.length) return '<div class="empty" style="padding:14px 2px 2px">' + emptyText + "</div>";
+    var out = "", lastT = 0;
+    F.forEach(function(f){
+      if (!lastT || f.t - lastT > 10 * 60000) out += '<div class="ts">' + cap1(dayWord(f.t)) + " " + hm(f.t) + "</div>";
+      lastT = f.t;
+      out += '<div class="m">' + mini(BOT[f.a]) + '<div class="mb"><div class="who">' + esc(bname(f.a)) + (f.b ? " an " + esc(bname(f.b)) : "") + '</div><div class="bub">' + esc(clean(f.x)) + "</div></div></div>";
+    });
+    return out; }
+  function renderBots(){
+    setText($("bLead"), BOTS.length + " Bots arbeiten zusammen. Tippe auf einen, um zu sehen, was er gerade macht.");
+    setHTML($("grid"), BOTS.map(function(b){ var u = unread(b.k);
+      return '<button class="app" data-open="bot:' + b.k + '" data-bot="' + b.k + '" aria-label="' + esc(b.n) + '"><span class="ico" style="' + grad(b.c) + '">' + svg(b.i) +
+        '<span class="dt ' + botState(b.k) + '"></span>' + (u ? '<i class="bdg">' + u + "</i>" : "") + '</span><span class="nm">' + esc(b.n) + "</span></button>"; }).join(""));
+    var F = sortedFeed(), last = F[F.length - 1];
+    var html = last ? "<b>" + esc(bname(last.a)) + (last.b ? " an " + esc(bname(last.b)) : "") + '</b>, <span data-ago="' + last.t + '"></span>\n' + esc(clean(last.x)) : "Noch keine Nachrichten zwischen den Bots.";
+    if (setHTML($("lastMsg"), html) && tab === "bots" && !RM){ var lm = $("lastMsg"); lm.classList.remove("fresh"); void lm.offsetWidth; lm.classList.add("fresh"); }
+    setHTML($("chat"), chatHtml(F.slice(-8), "Noch keine Nachrichten. Sie erscheinen, sobald die Bots etwas finden."));
+    setHTML($("flow"), FLOW.map(function(f, i){ var b = BOT[f[0]];
+      return '<div class="row tap ic2" role="button" tabindex="0" data-open="bot:' + b.k + '"><span class="step">' + (i + 1) + "</span>" + mini(b) +
+        '<div class="main"><div class="ti">' + esc(b.n) + '</div><div class="st">' + esc(cap1(f[1])) + "</div></div>" + chev() + "</div>"; }).join(""));
+    var tot = BOTS.reduce(function(a, b){ return a + unread(b.k); }, 0), tb = $("tbBots");
+    tb.hidden = !tot; setText(tb, String(tot));
+  }
+  // Nachrichten fliegen sichtbar von Bot zu Bot
+  var flyQ = [], flying = false;
+  function queueFlights(arr){ arr.forEach(function(f){ flyQ.push(f); }); if (!flying) nextFly(); }
+  function nextFly(){ var f = flyQ.shift(); if (!f || tab !== "bots" || RM || sheetKey){ flying = false; flyQ = []; return; } flying = true; fly(f, function(){ setTimeout(nextFly, 220); }); }
+  function bumpEl(el, c){ if (!el) return; el.classList.remove("bump", "send"); void el.offsetWidth; el.classList.add(c); }
+  function fly(f, done){
+    var host = $("fly"), A = qs('#grid [data-bot="' + f.a + '"] .ico'), B = f.b ? qs('#grid [data-bot="' + f.b + '"] .ico') : null;
+    if (!A || !host.animate){ done(); return; }
+    bumpEl(A, "send");
+    if (!B){ setTimeout(done, 450); return; }
+    var r0 = host.getBoundingClientRect(), ra = A.getBoundingClientRect(), rb = B.getBoundingClientRect();
+    var x0 = ra.left + ra.width / 2 - r0.left, y0 = ra.top + ra.height / 2 - r0.top, x1 = rb.left + rb.width / 2 - r0.left, y1 = rb.top + rb.height / 2 - r0.top;
+    var dx = x1 - x0, dy = y1 - y0, dist = Math.sqrt(dx * dx + dy * dy) || 1, mx = (x0 + x1) / 2 - dy * 0.22, my = (y0 + y1) / 2 + dx * 0.22 - 26;
+    var frames = []; for (var i = 0; i <= 30; i++){ var t = i / 30, u = 1 - t, x = u * u * x0 + 2 * u * t * mx + t * t * x1, y = u * u * y0 + 2 * u * t * my + t * t * y1;
+      frames.push({transform:"translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px) scale(" + (t < .12 ? .4 + t * 5 : t > .9 ? 1 - (t - .9) * 6 : 1).toFixed(2) + ")", opacity:t < .05 ? 0 : t > .97 ? 0 : 1}); }
+    var dur = Math.min(1150, 520 + dist * 1.3), col = BOT[f.a] ? BOT[f.a].c[0] : "#fff", n = 0;
+    ["", "t1", "t2"].forEach(function(c, k){ var d = document.createElement("span"); d.className = "flyd " + c; d.style.setProperty("--c", col); host.appendChild(d);
+      var an = d.animate(frames, {duration:dur, delay:k * 55, easing:"cubic-bezier(.45,.05,.3,1)", fill:"both"});
+      an.onfinish = function(){ d.remove(); if (++n === 3){ bumpEl(qs('#grid [data-bot="' + f.b + '"] .ico'), "bump"); done(); } }; });
+  }
+  function replayFlight(){ var F = sortedFeed().filter(function(f){ return f.b; }); if (F.length && tab === "bots") queueFlights([F[F.length - 1]]); }
+
+  /* ---------- Strategien ---------- */
+  function renderStrat(){
+    var S = status || {}, T = S.strat, L = S.lern, rk = S.risk || {};
+    setHTML($("stLead"), T && T.stand ? "Der Lern-Bot testet jede Nacht alle Strategien mit den " + T.nm + " umsatzstärksten Coins und gibt nur die frei, die nach Gebühren verlässlich Gewinn bringen. Letzter Test " +
+      dayWord(T.stand) + " um " + hm(T.stand) + " Uhr." : "Der Lern-Bot testet jede Nacht alle Strategien und gibt nur die frei, die nach Gebühren verlässlich Gewinn bringen.");
+    if (!T || !T.s){ setHTML($("stFree"), empty(status ? "Das Strategie-Labor rechnet noch." : "Warte auf den Bot …")); setHTML($("stBlocked"), ""); }
+    else {
+      var free = (T.rang || []).filter(function(k){ return T.s[k]; }), blocked = Object.keys(T.s).filter(function(k){ return free.indexOf(k) < 0; });
+      setHTML($("stFree"), free.length ? list(free.map(function(k, i){ var v = T.s[k];
+        return li(esc(v[0]), "Ø " + sgn(v[3], 2) + " R je Trade, " + v[2] + " Test-Trades", rk.v ? '<span class="' + cls(v[3]) + '">≈ ' + sgn(v[3] * rk.v, 2) + " €</span>" : "", "strat:" + k, medal(i)); }))
+        : empty("Gerade ist keine Strategie freigegeben. Der Lern-Bot gibt eine frei, sobald sie im Test verlässlich Gewinn bringt."));
+      setHTML($("stBlocked"), blocked.length ? list(blocked.map(function(k){ var v = T.s[k];
+        return li(esc(v[0]), esc(reasonText(v[7])), "", "strat:" + k, lockMedal()); })) : empty("Keine. Alle Strategien sind freigegeben."));
+    }
+    setHTML($("stFreeFoot"), rk.v ? "1 R ist der Betrag, den ein Trade höchstens kosten darf. Bei dir sind das gerade " + eur(rk.v) + " (" + num(rk.p, 0) + " % vom Konto). Rechts steht, was im Test pro Trade übrig blieb. Die Reihenfolge zählt auch, wie verlässlich der Gewinn war." : "");
+    if (L && L.s){
+      setHTML($("stFast"), list(Object.keys(L.s).map(function(k){ var v = L.s[k], on = v[0] !== "gesperrt";
+        return li(esc(SETUPS[k] || k), (v[1] ? "Ø " + pct(v[2], 2) + " je Trade aus " + v[1] + " Signalen" : "Noch keine Signale ausgewertet"), on ? '<span class="cap g">Aktiv</span>' : '<span class="cap r">Gesperrt</span>', "setup:" + k,
+          on ? '<span class="medal mx">' + svg("tick") + "</span>" : lockMedal()); })));
+      setHTML($("stFastFoot"), "Der Lern-Bot prüft diese Muster jede Stunde. Die Zeitmaschine trifft in Wirklichkeit " + Math.round((L.f || 1) * 100) + " % so oft wie vorhergesagt." + (L.c ? " " + L.c + " Coins sind gerade für 7 Tage gesperrt." : ""));
+    } else { setHTML($("stFast"), empty("Noch keine Daten.")); setHTML($("stFastFoot"), ""); }
+  }
+
+  /* ---------- Markt ---------- */
+  var STABLE = {USDC:1, USDT:1, EURC:1, DAI:1, EURS:1, PYUSD:1, USDE:1, FDUSD:1, TUSD:1, USDS:1, EURQ:1, EURR:1, EUROP:1, RLUSD:1, USD1:1};
+  function marketList(){
+    var out = [], M = (status && status.mengen) || {};
+    ((status && status.pos) || []).forEach(function(p){ if (out.indexOf(p.m) < 0) out.push(p.m); });
+    Object.keys(M).forEach(function(k){ var m = k + "-EUR"; if (k !== "EUR" && tick24[m] && out.indexOf(m) < 0) out.push(m); });
+    ["BTC-EUR", "ETH-EUR"].forEach(function(m){ if (out.indexOf(m) < 0 && tick24[m]) out.push(m); });
+    Object.keys(tick24).filter(function(m){ return /-EUR$/.test(m) && !STABLE[sym(m)] && tick24[m].vq > 0; })
+      .sort(function(a, b){ return tick24[b].vq - tick24[a].vq; }).forEach(function(m){ if (out.length < 20 && out.indexOf(m) < 0) out.push(m); });
+    return out; }
+  function sparkSvg(m){
+    var c = sparks[m]; if (!c || c.length < 2) return '<svg viewBox="0 0 64 30"></svg>';
+    var pts = c.slice(); if (prices[m]) pts.push(prices[m]);
+    var mn = Math.min.apply(null, pts), mx = Math.max.apply(null, pts); if (mx === mn) mx = mn + 1;
+    var n = pts.length, Y = function(v){ return (2 + (1 - (v - mn) / (mx - mn)) * 26).toFixed(1); };
+    var P = pts.map(function(v, i){ return (i / (n - 1) * 64).toFixed(1) + "," + Y(v); }).join(" ");
+    var up = pts[n - 1] >= pts[0], by = Y(pts[0]);
+    return '<svg viewBox="0 0 64 30" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="64" y1="' + by + '" y2="' + by + '" stroke="rgba(235,235,245,.3)" stroke-width="1" stroke-dasharray="1.5 2.5"/>' +
+      '<polyline points="' + P + '" fill="none" stroke="' + (up ? "#30D158" : "#FF453A") + '" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>'; }
+  var shownP = {};
+  function renderMarkt(){
+    setHTML($("mkTrend"), ["BTC-EUR", "ETH-EUR"].map(function(m){ var t = trendLive(m);
+      if (!t) return '<div class="tile"><div class="tt"><span class="s">' + sym(m) + '</span></div><div class="k">' + pr(prices[m]) + '</div><div class="gauge"><i></i></div><div class="d">Trend wird geladen …</div></div>';
+      var w = Math.min(50, Math.abs(t.a) * 2.5).toFixed(1);
+      return '<div class="tile tap" role="button" tabindex="0" data-open="coin:' + m + '"><div class="tt"><span class="s">' + sym(m) + "</span>" + (t.ok ? '<span class="cap g">Aufwärts</span>' : '<span class="cap r">Abwärts</span>') +
+        '</div><div class="k">' + pr(t.k) + '</div><div class="gauge"><b style="' + (t.a >= 0 ? "left:50%;width:" + w + "%;background:var(--green)" : "right:50%;width:" + w + "%;background:var(--red)") + '"></b><i></i></div>' +
+        '<div class="d">' + pct(t.a, 1) + " zum 50-Tage-Schnitt</div></div>"; }).join(""));
+    var anyUp = ["BTC-EUR", "ETH-EUR"].some(function(m){ var t = trendLive(m); return t && t.ok; });
+    setHTML($("mkTrendFoot"), Object.keys(daily).length ? (anyUp ? "Der große Markt steigt. Trend-Strategien finden jetzt leichter Signale."
+      : "Der große Markt fällt. Trend-Signale sind gerade selten, einzelne Coins können trotzdem welche geben.") : "");
+    var L = marketList(), held = {};
+    ((status && status.pos) || []).forEach(function(p){ held[p.m] = 1; });
+    if (!L.length){ setHTML($("mkList"), '<div class="empty">Kurse werden geladen …</div>'); return; }
+    var changed = setHTML($("mkList"), L.map(function(m){ var c = changes[m];
+      return '<div class="row tap coinrow" role="button" tabindex="0" data-open="coin:' + m + '"><div class="main"><div class="ti"><b>' + esc(sym(m)) + "</b>" + (held[m] ? '<span class="cap b">Gekauft</span>' : "") +
+        '</div><div class="st" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(nameOf(m) || " ") + '</div></div><span class="spk">' + sparkSvg(m) +
+        '</span><div class="pv"><div class="p" data-p="' + m + '">' + pr(prices[m]) + '</div><span class="chg ' + (c == null ? "n" : c >= 0 ? "g" : "r") + '">' + pct(c, 2) + "</span></div></div>"; }).join(""));
+    if (changed && tab === "markt" && !RM) qsa("#mkList [data-p]").forEach(function(el){ var m = el.getAttribute("data-p"), o = shownP[m], p = prices[m];
+      if (o && p && o !== p) el.classList.add(p > o ? "fu" : "fd"); });
+    L.forEach(function(m){ shownP[m] = prices[m]; });
+  }
+
+  /* ---------- Verlauf ---------- */
+  function segThumb(seg, val){ var bs = qsa("button", seg), i = 0; bs.forEach(function(b, k){ var on = (b.getAttribute("data-seg") || b.getAttribute("data-range")) === val; b.classList.toggle("on", on); if (on) i = k; });
+    seg.style.setProperty("--n", bs.length); seg.style.setProperty("--i", i); }
+  function tradeLi(t){ var dd = new Date(t.d + "T12:00:00"), dw = isNaN(dd) ? t.d : dayWord(dd.getTime());
+    return li("<b>" + esc(sym(t.m)) + "</b>", esc(noteText(t.n)) + ", " + esc(dw) + " um " + esc(t.z) + " Uhr", '<span class="' + cls(t.r) + '">' + sgn(t.r, 2) + " €</span>", "coin:" + t.m, coinBadge(t.m)); }
+  function sigLi(s){ var live = prices[s.m], ch = live ? (live / s.e - 1) * 100 : null;
+    return li("<b>" + esc(sym(s.m)) + "</b>" + capPB(s.r), esc(setupName(s.s)) + ", " + hm(s.t + 900000) + " Uhr" + (s.x ? "\n" + esc(clean(s.x)) : ""),
+      ch == null ? "" : '<span class="' + cls(ch) + '">' + pct(ch, 2) + "</span>", "coin:" + s.m, coinBadge(s.m)); }
+  function renderVerlauf(){
+    var S = status || {}, j = S.j || {}, html = "";
+    segThumb($("vlSeg"), segV);
+    if (segV === "msg"){
+      var M = (S.msg || []).slice().sort(function(a, b){ return b.t - a.t; });
+      html = M.length ? '<div class="nts">' + M.map(notif).join("") + '</div><div class="foot">Die App zeigt die letzten Meldungen des Bots. Tippe auf eine, um sie ganz zu lesen.</div>'
+        : '<div class="card empty" style="padding:16px">Noch keine Meldungen.</div>';
+    } else if (segV === "trades"){
+      var L = (j.letzte || []).slice().reverse();
+      html = '<div class="stats"><div class="stat"><div class="l">Gesamt</div><div class="v ' + cls(j.gesamt) + '">' + sgn(j.gesamt || 0, 2) + ' €</div><div class="s">aus ' + (j.n || 0) + " Trades</div></div>" +
+        '<div class="stat"><div class="l">Heute</div><div class="v ' + cls(j.heute) + '">' + sgn(j.heute || 0, 2) + ' €</div><div class="s">' + (j.n_heute || 0) + " Trades</div></div></div>" +
+        '<div class="sec tight"><div class="head">Letzte Trades</div>' + (L.length ? list(L.map(tradeLi)) : empty("Noch keine Trades.")) + '<div class="foot">Hier stehen die letzten 5 Trades. Alle findest du im Journal auf deinem PC.</div></div>';
+    } else {
+      var G = (S.sig || []).slice().reverse();
+      html = G.length ? list(G.map(sigLi)) + '<div class="foot">Signale der schnellen 15-Minuten-Muster. Rechts: wie sich der Kurs seit dem Signal bewegt hat.</div>'
+        : '<div class="card empty" style="padding:16px">Noch keine Signale seit dem Start des Bots.</div>';
+    }
+    setHTML($("vlBody"), html);
+  }
+
+  /* ---------- Blätter ---------- */
+  function shStatus(){
+    var s = alive(), S = status, ok = s === "live";
+    var T = {live:"Bot ist aktiv", wait:"Verbinde …", off:"Bot ist offline", stopped:"Bot wurde gestoppt", setup:"Nicht eingerichtet"}[s];
+    var D = {live:"Er überwacht den Markt auf deinem PC.", wait:"Die App holt gerade das erste Lebenszeichen.",
+      off:"Seit über 25 Minuten kam kein Lebenszeichen. Wahrscheinlich ist der PC aus oder im Ruhezustand.", stopped:"Der Monitor wurde auf dem PC beendet.", setup:""}[s];
+    var h = '<div class="sx"><span class="bigst ' + (ok ? "ok" : s === "wait" ? "wait" : "bad") + '">' + svg(ok ? "tick" : s === "wait" ? "clock" : "pc") + "</span><h2>" + T + "</h2><p>" + D + "</p></div>";
+    if (S) h += blk("Verbindung", list([
+      li("Letztes Lebenszeichen", "", '<span data-ago="' + S.t + '"></span>'),
+      li("Läuft seit", "", S.start ? cap1(dayWord(S.start)) + ", " + hm(S.start) + " Uhr" : "–"),
+      li("Prüfrunden", "", S.runden != null ? num(S.runden, 0) : "–"),
+      li("Live-Verbindung", "", live ? "Ja" : "Nein"),
+      li("Handel", "", S.aktiv ? "An" : "Aus"), li("Automatik", "", S.auto ? "An" : "Aus"),
+      li("Bitvavo-Schlüssel", "", S.schluessel ? "Eingerichtet" : "Fehlt")]) +
+      (S.fehler ? '<div class="foot">Hinweis: ' + esc(clean(S.fehler)) + "</div>" : ""));
+    h += blk("Gut zu wissen", '<p class="txt">Ist der Bot offline, bleibt jeder offene Kauf durch seinen Stop-Loss direkt bei Bitvavo geschützt. Kurse kommen alle 5 Sekunden von Bitvavo. Der Bot meldet sich alle 15 Minuten und sofort bei Käufen, Verkäufen und neuen Meldungen.</p>');
+    return h; }
+  function ringIcon(c, track, p){ var C = 2 * Math.PI * 11; return '<svg viewBox="0 0 30 30" width="30" height="30" aria-hidden="true"><circle cx="15" cy="15" r="11" fill="none" stroke="' + track + '" stroke-width="5"/>' +
+    '<circle cx="15" cy="15" r="11" fill="none" stroke="' + c + '" stroke-width="5" stroke-linecap="round" stroke-dasharray="' + C.toFixed(2) + '" stroke-dashoffset="' + (C * (1 - Math.max(0, Math.min(1, p)))).toFixed(2) + '" transform="rotate(-90 15 15)"/></svg>'; }
+  function shHeute(){
+    var R = ringVals(), S = status || {}, Z = S.ziel || {};
+    function part(title, val, color, track, p, text){ return '<div class="card" style="margin-top:12px"><div class="lah">' + ringIcon(color, track, p) + '<div class="lat"><b>' + title +
+      '</b></div><div class="lar"><b style="color:' + color + ';font-size:20px">' + val + '</b></div></div><p class="txt" style="margin-top:10px;font-size:15px;line-height:21px;color:var(--label2)">' + text + "</p></div>"; }
+    return '<div class="sx"><h2>Heute</h2><p>' + cap1(new Date().toLocaleDateString("de-DE", {weekday:"long", day:"numeric", month:"long"})) + "</p></div>" +
+      part("Tagesziel", R.v1.replace(/<\/?small>/g, ""), "var(--ring1)", "rgba(250,17,79,.22)", R.p1,
+        "Ziel sind +" + num(Z.p || 0.5, 1) + " % am Tag, heute " + eur(Z.soll_eur) + ". Der Bot erzwingt dafür keine Trades: Ohne sicheres Signal kauft er nichts.") +
+      part("Verlust-Puffer", R.v2.replace(/<\/?small>/g, ""), "var(--ring2)", "rgba(155,226,47,.2)", R.p2,
+        "So viel darf heute noch verloren gehen. Ist der Puffer leer, kauft der Bot für den Rest des Tages nichts mehr. Morgen ist er wieder voll.") +
+      part("Strategien frei", R.fr.free + " von " + R.fr.total, "var(--ring3)", "rgba(34,227,234,.2)", R.p3,
+        "So viele Strategien hat der Lern-Bot gerade freigegeben. Nur ihre Signale werden gekauft. Er prüft sie laufend neu.") +
+      '<div class="foot" style="padding-top:12px">Ein voller Ring heißt: Ziel erreicht, Puffer unberührt oder alle Strategien frei.</div>'; }
+  function shKonto(){
+    var S = status; if (!S) return '<div class="empty">Warte auf den Bot …</div>';
+    var M = S.mengen || {EUR:S.eur || 0}, rows = [], j = S.j || {}, rk = S.risk || {};
+    Object.keys(M).forEach(function(k){
+      if (k === "EUR") rows.unshift(li("Euro", "frei für neue Käufe", eur(M[k]), "", '<span class="coin" style="' + grad(["#3DDB6B", "#1E8E3E"]) + '">€</span>'));
+      else { var v = (prices[k + "-EUR"] || 0) * M[k]; rows.push(li("<b>" + esc(k) + "</b>", num(M[k], M[k] >= 100 ? 2 : 6) + " " + esc(k), eur(v), "coin:" + k + "-EUR", coinBadge(k))); } });
+    return '<div class="sx"><p>Gesamtwert, live berechnet</p><div class="big" style="font-size:44px;line-height:52px;margin-top:4px">' + eur(konto()) + "</div></div>" +
+      blk("Aufteilung", list(rows)) +
+      blk("Ergebnis", list([li("Heute", (j.n_heute || 0) + " Trades", '<span class="' + cls(j.heute) + '">' + sgn(j.heute || 0, 2) + " €</span>"),
+        li("Gesamt", (j.n || 0) + " Trades seit dem Start", '<span class="' + cls(j.gesamt) + '">' + sgn(j.gesamt || 0, 2) + " €</span>")])) +
+      blk("Grenzen", list([li("Verlust pro Trade", "höchstens " + num(rk.p || 2, 0) + " % vom Konto", eur(rk.v)), li("Verlust pro Tag", "danach kauft der Bot heute nichts mehr", eur(rk.t)),
+        li("Tagesziel", "wird angestrebt, nicht erzwungen", S.ziel ? eur(S.ziel.soll_eur) : "–")]) +
+        '<div class="foot">Die Grenzen wachsen mit deinem Konto. Ein- und Auszahlen geht nur in der Bitvavo-App.</div>'); }
+  function botPanel(k){
+    var S = status || {}, sig = (S.sig || []).slice().reverse(), rk = S.risk || {}, j = S.j || {}, L = S.lern || {}, T = S.strat || {};
+    switch (k){
+      case "markt": var top = marketList().filter(function(m){ return tick24[m]; }).slice(0, 6);
+        return top.length ? list(top.map(function(m){ return li("<b>" + esc(sym(m)) + "</b>", esc(nameOf(m)), mio(tick24[m].vq), "coin:" + m, coinBadge(m)); })) + '<div class="foot">Umsatz der letzten 24 Stunden bei Bitvavo.</div>' : empty("Kurse werden geladen …");
+      case "scan": return sig.length ? list(sig.slice(0, 5).map(sigLi)) : empty("Seit dem Start hat er noch kein Signal gefunden.");
+      case "plan": var s = sig[0]; if (!s) return empty("Noch kein Signal, also noch kein Plan.");
+        return list([li("Coin", "", "<b>" + esc(sym(s.m)) + "</b>"), li("Kauf bei", "", pr(s.e)), li("Stop-Loss", "", pr(s.st) + " (" + pct((s.st / s.e - 1) * 100, 1) + ")"),
+          li("Ziel", "", pr(s.z) + " (" + pct((s.z / s.e - 1) * 100, 1) + ")")]) + '<div class="foot">Plan für das letzte Signal um ' + hm(s.t + 900000) + " Uhr.</div>";
+      case "sim": return (sig.length ? list(sig.slice(0, 4).map(function(s){ return li("<b>" + esc(sym(s.m)) + "</b>", esc(setupName(s.s)), "Ziel " + s.sz + " %, Stop " + s.ss + " %"); })) : empty("Noch nichts durchgespielt.")) +
+        '<div class="foot">Wie oft zuerst Ziel oder Stop-Loss erreicht wurde. Die Zeitmaschine trifft in Wirklichkeit ' + Math.round((L.f || 1) * 100) + " % so oft wie vorhergesagt, der Lern-Bot rechnet das ein.</div>";
+      case "size": var free = S.eur || 0, v = rk.v || 0;
+        return list([li("Höchstverlust pro Trade", num(rk.p || 2, 0) + " % vom Konto", eur(v)), li("Freies Guthaben", "", eur(free))].concat([3, 5, 10].map(function(p){
+          var amt = Math.min(free * 0.995, v / (p / 100 + 0.006)); return li("Stop-Loss " + p + " % unter Kauf", "", amt >= 5.5 ? "Kauf für " + eur(amt) : "unter 5,50 €"); }))) +
+          '<div class="foot">Je weiter der Stop-Loss weg ist, desto kleiner der Kauf. So bleibt der mögliche Verlust immer gleich.</div>';
+      case "risk": return list([li("Verlust heute", "Tageslimit " + eur(rk.t), eur(lostToday()))].concat(sig.slice(0, 4).map(sigLi)));
+      case "melder": var M = (S.msg || []).slice().sort(function(a, b){ return b.t - a.t; }).slice(0, 3); return M.length ? '<div class="nts">' + M.map(notif).join("") + "</div>" : empty("Noch keine Meldungen.");
+      case "best": var V = (S.vor || []).filter(function(v){ return v.bis > Date.now(); });
+        return list([li("Automatik", S.auto ? "Kauft freigegebene Strategien selbst" : "Fragt dich vor jedem Kauf", S.auto ? "An" : "Aus")].concat(V.map(function(v){
+          return li("<b>" + esc(sym(v.m)) + "</b>", esc(setupName(v.s)) + ", etwa " + eur(v.eur), '<span data-left="' + v.bis + '"></span>'); }))) + (V.length ? "" : '<div class="foot">Gerade wartet kein Kaufvorschlag auf dich.</div>');
+      case "haendler": var Lt = (j.letzte || []).slice().reverse(); return Lt.length ? list(Lt.slice(0, 4).map(tradeLi)) : empty("Noch keine Trades.");
+      case "pos": var P = S.pos || []; return P.length ? list(P.map(function(p){ var v = posVal(p), pl = v != null ? v - p.k : null;
+        return li("<b>" + esc(sym(p.m)) + "</b>", esc(p.sn || ""), '<span class="' + cls(pl) + '">' + (pl == null ? "–" : sgn(pl, 2) + " €") + "</span>", "coin:" + p.m, coinBadge(p.m)); })) : empty("Gerade ist nichts gekauft.");
+      case "bericht": var h = new Date().getHours();
+        return list([li("Ergebnis heute", "", '<span class="' + cls(j.heute) + '">' + sgn(j.heute || 0, 2) + " €</span>"), li("Ergebnis gesamt", "aus " + (j.n || 0) + " Trades", '<span class="' + cls(j.gesamt) + '">' + sgn(j.gesamt || 0, 2) + " €</span>"),
+          li("Nächster Morgenbericht", "", (h < 7 ? "heute" : "morgen") + " um 7:00 Uhr")]);
+      case "lern": return (L.s ? list(Object.keys(L.s).map(function(x){ var v = L.s[x], on = v[0] !== "gesperrt";
+          return li(esc(SETUPS[x] || x), v[1] ? "Ø " + pct(v[2], 2) + " je Trade aus " + v[1] + " Signalen" : "", on ? '<span class="cap g">Aktiv</span>' : '<span class="cap r">Gesperrt</span>', "setup:" + x); })) : empty("Die erste Lernrunde kommt gleich.")) +
+        ((L.a || []).length ? '<div class="sec tight"><div class="head">Zuletzt gelernt</div><div class="list">' + L.a.slice().reverse().map(function(x){ return '<div class="row"><div class="main"><div class="st" style="color:var(--label)">' + esc(clean(x)) + "</div></div></div>"; }).join("") + "</div></div>" : "") +
+        (L.stand ? '<div class="foot">Letzte Lernrunde um ' + hm(L.stand) + " Uhr aus " + L.n + " Signalen." + (L.c ? " " + L.c + " Coins sind gerade gesperrt." : "") + "</div>" : "");
+      case "trend": return list(["BTC-EUR", "ETH-EUR"].map(function(m){ var t = trendLive(m);
+        return li("<b>" + sym(m) + "</b>", t ? (t.ok ? "Aufwärtstrend" : "Abwärtstrend") : "wird geladen", t ? '<span class="' + cls(t.a) + '">' + pct(t.a, 1) + "</span>" : "", "coin:" + m, coinBadge(m)); })) +
+        '<div class="foot">Abstand des Kurses zu seinem 50-Tage-Durchschnitt.</div>';
+      case "strat": var Rg = (T.rang || []).filter(function(x){ return T.s && T.s[x]; });
+        return Rg.length ? list(Rg.map(function(x, i){ return li(esc(T.s[x][0]), "Ø " + sgn(T.s[x][3], 2) + " R je Trade", "", "strat:" + x, medal(i)); })) : empty("Gerade ist keine Strategie freigegeben.");
+    }
+    return ""; }
+  function shBot(k){
+    var b = BOT[k]; if (!b) return "";
+    var d = ((status && status.mod) || {})[k] || {}, F = sortedFeed().filter(function(f){ return f.a === k || f.b === k; });
+    var link = function(x){ return '<button class="lk" data-open="bot:' + x + '">' + mini(BOT[x]) + esc(bname(x)) + "</button>"; };
+    return '<div class="sx"><span class="ico" style="' + grad(b.c) + '">' + svg(b.i) + "</span><h2>" + esc(b.n) + "</h2><p>" + esc(b.r) + "</p>" + stateCap(botState(k)) + "</div>" +
+      '<div class="card" style="margin-top:14px"><div class="cl">Zuletzt</div><p class="txt">' + (d.x ? esc(trunc(d.x)) : "Seit dem Start noch nichts zu tun gehabt.") + "</p>" +
+        (d.t ? '<div class="tm"><span data-ago="' + d.t + '"></span>' + (d.n ? ", seit dem Start " + d.n + "-mal" : "") + "</div>" : "") + "</div>" +
+      blk("Was macht dieser Bot?", '<p class="txt">' + esc(b.d) + "</p>") +
+      blk("Live", botPanel(k)) +
+      blk("Unterhaltung", '<div class="chat">' + chatHtml(F, "Gerade keine Nachrichten von oder an " + esc(b.n) + ".") + "</div>") +
+      ((b.von.length || b.an.length) ? blk("Arbeitet zusammen mit", (b.von.length ? '<div class="head" style="padding-left:2px">Bekommt Arbeit von</div><div class="links">' + b.von.map(link).join("") + "</div>" : "") +
+        (b.an.length ? '<div class="head" style="padding:14px 0 7px 2px">Gibt weiter an</div><div class="links">' + b.an.map(link).join("") + "</div>" : "")) : ""); }
+  function statBox(l, v, s, c){ return '<div class="stat"><div class="l">' + l + '</div><div class="v ' + (c || "") + '">' + v + "</div>" + (s ? '<div class="s">' + s + "</div>" : "") + "</div>"; }
+  function shStrat(k){
+    var T = (status && status.strat) || {}, v = T.s && T.s[k], I = SINFO[k] || {}, rk = (status && status.risk) || {};
+    if (!v) return '<div class="empty">Keine Daten für diese Strategie.</div>';
+    var rank = (T.rang || []).indexOf(k), frei = v[1] === "frei", hits = Math.round(v[4] * 10);
+    var dots = ""; for (var i = 0; i < 10; i++) dots += '<i class="' + (i < hits ? "w" : "") + '" style="animation-delay:' + (i * 45) + 'ms"></i>';
+    var expl = v[3] > 0 ? (v[4] < 0.5 ? "Nur etwa " + hits + " von 10 Trades gingen im Test auf. Die Gewinner waren aber so viel größer als die Verlierer, dass pro Trade im Schnitt " + sgn(v[3], 2) + " R übrig blieben."
+        : "Etwa " + hits + " von 10 Trades gingen im Test auf, im Schnitt blieben pro Trade " + sgn(v[3], 2) + " R übrig.") : "Unterm Strich blieb im Test nach Gebühren kein Gewinn übrig.";
+    return '<div class="sx">' + (frei ? '<span class="medal xl m' + (rank < 3 ? rank + 1 : "x") + '">' + (rank + 1) + "</span>" : '<span class="medal xl lock">' + svg("lock") + "</span>") +
+      "<h2>" + esc(v[0]) + "</h2><p>" + esc(I.iv || "") + "</p>" + (frei ? '<span class="cap g">Freigegeben, Platz ' + (rank + 1) + "</span>" : '<span class="cap r">Gesperrt</span>') + "</div>" +
+      (frei ? "" : '<div class="banner warn" style="margin-top:14px"><span class="bi">' + svg("lock") + '</span><div class="btx"><b>Warum gesperrt?</b><span>' + esc(reasonText(v[7])) + "</span></div></div>") +
+      blk("Ergebnis im Test", '<div class="stats">' + statBox("Test-Trades", num(v[2], 0), "auf " + (T.nm || 20) + " Coins") +
+        statBox("Ø je Trade", sgn(v[3], 2) + " R", rk.v ? "≈ " + sgn(v[3] * rk.v, 2) + " € bei dir" : "", cls(v[3])) +
+        statBox("Treffer", Math.round(v[4] * 100) + " %", "der Trades im Plus") + statBox("Letzte 180 Tage", sgn(v[5], 2) + " R", "Ø je Trade", cls(v[5])) + "</div>" +
+        '<div class="card" style="margin-top:10px"><div class="cl">So sehen 10 Trades aus</div><div class="dots">' + dots + '</div><p class="txt" style="margin-top:12px;font-size:15px;line-height:21px">' + expl + "</p></div>") +
+      blk("So handelt sie", list([li("Kauf", esc(I.e || "–")), li("Verkauf", esc(I.a || "–")), li("Stop-Loss", num(v[6], 1) + "-fache Tagesschwankung (ATR) unter dem Kaufkurs"),
+        li("Echte Trades", "", num(v[8] || 0, 0))]) + (I.i ? '<div class="foot">' + esc(I.i) + "</div>" : "")) +
+      '<div class="foot" style="padding-top:18px">1 R ist der Betrag, den ein Trade höchstens kosten darf' + (rk.v ? ", bei dir gerade " + eur(rk.v) : "") + "." + "</div>"; }
+  function shSetup(k){
+    var L = (status && status.lern) || {}, v = L.s && L.s[k], I = SINFO[k] || {};
+    if (!v) return '<div class="empty">Keine Daten.</div>';
+    var on = v[0] !== "gesperrt";
+    return '<div class="sx">' + (on ? '<span class="medal xl mx">' + svg("tick") + "</span>" : '<span class="medal xl lock">' + svg("lock") + "</span>") + "<h2>" + esc(SETUPS[k] || k) + "</h2><p>" + esc(I.iv || "") + "</p>" +
+      (on ? '<span class="cap g">Aktiv</span>' : '<span class="cap r">Gesperrt</span>') + "</div>" +
+      blk("Gelernt", '<div class="stats">' + statBox("Signale", num(v[1], 0), "ausgewertet") + statBox("Ø je Trade", pct(v[2], 2), "nach Gebühren", cls(v[2])) +
+        statBox("Stop-Loss", num(v[3] || 0, 1) + " ATR", "vom Lern-Bot eingestellt") + statBox("Ziel", num(v[4] || 0, 1) + " R", "vom Lern-Bot eingestellt") + "</div>" +
+        '<div class="foot">' + (on ? "Der Bot kauft Signale dieses Musters, wenn der Risiko-Wächter zustimmt." : "Gesperrt, weil das Muster nach Gebühren im Schnitt Geld verliert. Der Lern-Bot gibt es frei, sobald es wieder im Plus liegt.") + "</div>") +
+      blk("So funktioniert es", list([li("Kauf", esc(I.e || "–")), li("Verkauf", esc(I.a || "–"))]) + (I.i ? '<div class="foot">' + esc(I.i) + "</div>" : "")); }
+
+  /* Coin mit Chart */
+  var RANGES = {"1T":["15m", 96, "Seit gestern"], "1W":["1h", 168, "Seit einer Woche"], "1M":["4h", 180, "Seit einem Monat"], "1J":["1d", 365, "Seit einem Jahr"]};
+  function coinBuild(m){ return '<div id="cH"></div><div class="seg" id="cSeg" style="margin-top:14px">' + Object.keys(RANGES).map(function(r){ return '<button data-range="' + r + '">' + r + "</button>"; }).join("") +
+    '<span class="thumb"></span></div><div class="chart" id="chart"><div class="ld">Lade Kurse …</div></div><div id="cInfo"></div>'; }
+  function rangeChange(m){ var c = chartCache[m + "|" + chartRange], live = prices[m];
+    if (chartRange === "1T" || !c || !c.rows.length || !live) return changes[m]; return (live / c.rows[0][4] - 1) * 100; }
+  function coinUpdate(m){
+    if (!scrubbing){ var c = rangeChange(m);
+      setHTML($("cH"), '<div class="ch"><div class="row1"><div><div class="sym">' + esc(sym(m)) + '</div><div class="nm">' + esc(nameOf(m) || "Kryptowährung") + "</div></div>" + coinBadge(m) + "</div>" +
+        '<div class="p" id="cP">' + pr(prices[m]) + ' €</div><div class="c ' + cls(c) + '" id="cC">' + pct(c, 2) + '<span class="tm" id="cT">' + RANGES[chartRange][2] + "</span></div></div>"); }
+    segThumb($("cSeg"), chartRange);
+    var tk = tick24[m] || {}, d = daily[m], P = ((status && status.pos) || []).filter(function(p){ return p.m === m; }), G = ((status && status.sig) || []).filter(function(s){ return s.m === m; }).reverse();
+    var info = list([li("Tageshoch", "", pr(tk.high)), li("Tagestief", "", pr(tk.low)), li("Umsatz (24 Std.)", "", mio(tk.vq)),
+      li("50-Tage-Schnitt", "", d ? pr(d.s) : "…"), li("Abstand zum Schnitt", "", d && prices[m] ? '<span class="' + cls(prices[m] / d.s - 1) + '">' + pct((prices[m] / d.s - 1) * 100, 1) + "</span>" : "…")]);
+    if (P.length) info = '<div class="sh" style="margin:6px 0 8px"><h3>Dein Kauf</h3></div>' + P.map(function(p){ return posCard(p, alive()).replace(' tap" role="button" tabindex="0" data-open="coin:' + esc(p.m) + '"', '"'); }).join("") + '<div style="height:20px"></div>' + info;
+    if (G.length) info += blk("Signale", list(G.map(sigLi)));
+    setHTML($("cInfo"), info); }
+  function coinOpen(m){ if (!daily[m] || Date.now() - daily[m].t > 600000) fetchDaily(m); loadRange(m, chartRange); }
+  function loadRange(m, r){ chartRange = r; segThumb($("cSeg"), r);
+    var box = $("chart"); if (box && !chartCache[m + "|" + r]) box.innerHTML = '<div class="ld">Lade Kurse …</div>';
+    loadChart(m, r).then(function(rows){ if (sheetKey === "coin:" + m && chartRange === r){ drawChart(m, rows, true); coinUpdate(m); } })
+      .catch(function(){ if (sheetKey === "coin:" + m && box) box.innerHTML = '<div class="ld">Kurse gerade nicht erreichbar</div>'; }); }
+  function loadChart(m, r){ var key = m + "|" + r, c = chartCache[key];
+    if (c && Date.now() - c.t < 60000) return Promise.resolve(c.rows);
+    return fetch(BV + "/" + m + "/candles?interval=" + RANGES[r][0] + "&limit=" + RANGES[r][1], {cache:"no-store"}).then(function(x){ if (!x.ok) throw new Error(x.status); return x.json(); })
+      .then(function(rows){ rows = rows.map(function(a){ return [+a[0], +a[1], +a[2], +a[3], +a[4]]; }).sort(function(a, b){ return a[0] - b[0]; }); chartCache[key] = {t:Date.now(), rows:rows}; return rows; }); }
+  function drawChart(m, rows, animate){
+    var box = $("chart"); if (!box || !rows || rows.length < 2) return;
+    var W = box.clientWidth || 340, H = box.clientHeight || 220, top = 10, bot = 22, ivMs = {"15m":9e5, "1h":36e5, "4h":144e5, "1d":864e5}[RANGES[chartRange][0]];
+    var cl = rows.map(function(r){ return r[4]; }), ts = rows.map(function(r){ return r[0] + ivMs; });
+    if (prices[m]){ cl.push(prices[m]); ts.push(Date.now()); }
+    var mn = Math.min.apply(null, cl), mx = Math.max.apply(null, cl); if (mx === mn){ mx += mx * 0.001 || 1; mn -= mn * 0.001 || 1; }
+    var n = cl.length, X = function(i){ return i / (n - 1) * W; }, Y = function(v){ return top + (1 - (v - mn) / (mx - mn)) * (H - top - bot); };
+    var up = cl[n - 1] >= cl[0], col = up ? "#30D158" : "#FF453A", d = "";
+    for (var i = 0; i < n; i++) d += (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(cl[i]).toFixed(1);
+    var base = Y(cl[0]).toFixed(1), fmtT = function(t){ return chartRange === "1T" ? hm(t) : new Date(t).toLocaleDateString("de-DE", {day:"numeric", month:"short"}); };
+    box.innerHTML = '<svg width="' + W + '" height="' + H + '" aria-label="Kursverlauf"><defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + col + '" stop-opacity=".34"/><stop offset="1" stop-color="' + col + '" stop-opacity="0"/></linearGradient></defs>' +
+      '<line x1="0" x2="' + W + '" y1="' + base + '" y2="' + base + '" stroke="rgba(235,235,245,.3)" stroke-dasharray="2 4"/>' +
+      '<path d="' + d + "L" + W + " " + (H - bot) + "L0 " + (H - bot) + 'Z" fill="url(#cg)" class="ca"/><path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" class="cl"/>' +
+      '<line id="scl" x1="0" x2="0" y1="0" y2="' + (H - bot) + '" stroke="rgba(235,235,245,.55)" stroke-width="1" visibility="hidden"/><circle id="scd" r="5.5" fill="' + col + '" stroke="#1C1C1E" stroke-width="2.5" visibility="hidden"/></svg>' +
+      '<div class="ax"><span>' + fmtT(ts[0]) + "</span><span>" + fmtT(ts[Math.floor(n / 2)]) + "</span><span>" + (chartRange === "1T" ? "jetzt" : fmtT(ts[n - 1])) + "</span></div>";
+    var line = qs(".cl", box), area = qs(".ca", box);
+    if (animate && !RM && line.getTotalLength){ var Lg = line.getTotalLength(); line.style.strokeDasharray = Lg; line.style.strokeDashoffset = Lg; area.style.opacity = 0;
+      line.getBoundingClientRect(); line.style.transition = "stroke-dashoffset .9s cubic-bezier(.32,.72,0,1)"; area.style.transition = "opacity .6s .35s"; line.style.strokeDashoffset = 0; area.style.opacity = 1; }
+    box._d = {cl:cl, ts:ts, X:X, Y:Y, m:m};
+  }
+  function chartAt(e){ var box = $("chart"), D = box && box._d; if (!D) return -1; var r = box.getBoundingClientRect(); return Math.max(0, Math.min(D.cl.length - 1, Math.round((e.clientX - r.left) / r.width * (D.cl.length - 1)))); }
+  function scrubShow(i){ var box = $("chart"), D = box && box._d; if (!D || i < 0) return; scrubbing = true;
+    var l = $("scl"), c = $("scd"), x = D.X(i).toFixed(1), y = D.Y(D.cl[i]).toFixed(1);
+    l.setAttribute("x1", x); l.setAttribute("x2", x); l.setAttribute("visibility", "visible"); c.setAttribute("cx", x); c.setAttribute("cy", y); c.setAttribute("visibility", "visible");
+    var ch = (D.cl[i] / D.cl[0] - 1) * 100, t = D.ts[i];
+    $("cP").textContent = pr(D.cl[i]) + " €"; $("cC").className = "c " + cls(ch); $("cC").innerHTML = pct(ch, 2) + '<span class="tm">' + (chartRange === "1T" || chartRange === "1W" ? cap1(dayWord(t)) + ", " + hm(t) + " Uhr" : new Date(t).toLocaleDateString("de-DE", {day:"numeric", month:"long", year:"numeric"})) + "</span>"; }
+  function scrubHide(){ if (!scrubbing) return; scrubbing = false; var l = $("scl"), c = $("scd"); if (l){ l.setAttribute("visibility", "hidden"); c.setAttribute("visibility", "hidden"); }
+    var h = $("cH"); if (h) h._h = null; if (sheetKey && sheetKey.indexOf("coin:") === 0) coinUpdate(sheetKey.slice(5)); }
+
+  var SHEETS = {
+    status:{t:function(){ return "Bot-Status"; }, u:function(){ setHTML($("dyn"), shStatus()); }},
+    heute:{t:function(){ return "Heute"; }, u:function(){ setHTML($("dyn"), shHeute()); }},
+    konto:{t:function(){ return "Guthaben"; }, u:function(){ setHTML($("dyn"), shKonto()); }},
+    bot:{t:function(k){ return bname(k); }, u:function(k){ setHTML($("dyn"), shBot(k)); }},
+    strat:{t:function(k){ var v = stratRow(k); return v ? v[0] : "Strategie"; }, u:function(k){ setHTML($("dyn"), shStrat(k)); }},
+    setup:{t:function(k){ return SETUPS[k] || k; }, u:function(k){ setHTML($("dyn"), shSetup(k)); }},
+    coin:{t:function(m){ return sym(m); }, b:coinBuild, u:coinUpdate, o:coinOpen}
+  };
+  function openSheet(key){
+    var i = key.indexOf(":"), type = i < 0 ? key : key.slice(0, i), arg = i < 0 ? "" : key.slice(i + 1), D = SHEETS[type];
+    if (!D) return;
+    var was = sheetKey, sh = $("sheet"), bd = $("shB");
+    sheetKey = key; scrubbing = false;
+    if (type === "bot"){ SEEN[arg] = Date.now(); saveSeen(); renderBots(); }
+    setText($("shT"), D.t(arg));
+    bd._h = null; bd.innerHTML = D.b ? D.b(arg) : '<div id="dyn"></div>';
+    D.u(arg); bd.scrollTop = 0; sh.classList.remove("sc");
+    if (was){ if (!RM){ bd.classList.remove("swap"); void bd.offsetWidth; bd.classList.add("swap"); } }
+    else { lastFocus = document.activeElement; document.body.classList.add("sheet-open"); sh.classList.add("on"); sh.setAttribute("aria-hidden", "false");
+      setTimeout(function(){ try{ $("shX").focus({preventScroll:true}); }catch(e){} }, 60); }
+    if (D.o) D.o(arg);
+    updateTimes(); haptic();
+  }
+  function closeSheet(){ if (!sheetKey) return; sheetKey = null; scrubbing = false; document.body.classList.remove("sheet-open");
+    var sh = $("sheet"); sh.classList.remove("on"); sh.setAttribute("aria-hidden", "true"); sh.style.transform = "";
+    if (lastFocus && lastFocus.focus) try{ lastFocus.focus({preventScroll:true}); }catch(e){} }
+  function updateSheet(){ if (!sheetKey) return; var i = sheetKey.indexOf(":"), type = i < 0 ? sheetKey : sheetKey.slice(0, i), arg = i < 0 ? "" : sheetKey.slice(i + 1);
+    if (SHEETS[type]) SHEETS[type].u(arg); }
+
+  /* ---------- Hinweisfenster & Insel ---------- */
+  var alertBtns = [];
+  function alertBox(o){ setText($("alT"), o.t); setText($("alM"), o.m || ""); alertBtns = o.b;
+    var bt = $("alB"); bt._h = null; bt.innerHTML = o.b.map(function(b, i){ return '<button data-al="' + i + '" class="' + (b.s || "") + '">' + esc(b.t) + "</button>"; }).join("");
+    $("alert").classList.add("on"); haptic(); setTimeout(function(){ var x = qs("#alB button:last-child"); if (x) try{ x.focus({preventScroll:true}); }catch(e){} }, 60); }
+  function alertClose(){ $("alert").classList.remove("on"); }
+  var isQ = [], isBusy = false, isTimer = 0;
+  function island(o){ isQ.push(o); if (isQ.length > 3) isQ.splice(0, isQ.length - 3); if (!isBusy) isNext(); }
+  function isNext(){ var o = isQ.shift(), el = $("island"); if (!o){ isBusy = false; return; } isBusy = true;
+    el.className = o.tone || ""; $("isI").innerHTML = o.icon ? (BOT[o.icon] ? mini(BOT[o.icon]) : '<span class="mini" style="' + grad(o.tone === "bad" ? ["#FF5A50", "#C4122F"] : ["#3DDB6B", "#1E8E3E"]) + '">' + svg(o.icon) + "</span>") : "";
+    setText($("isT"), o.t); setText($("isM"), o.m || ""); el._go = o.go || null;
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){ el.classList.add("on"); }); });
+    clearTimeout(isTimer); isTimer = setTimeout(isHide, o.ms || 4200); }
+  function isHide(){ var el = $("island"); el.classList.remove("on"); clearTimeout(isTimer); setTimeout(isNext, 520); }
+
+  /* ---------- Befehle an den Bot ---------- */
+  function send(cmd, ok){
+    if (!ANTWORT){ island({t:"Schalter nicht verbunden", m:"Öffne einmal den Link aus dem Chat.", icon:"warn", tone:"bad"}); return; }
+    fetch(NTFY + "/" + encodeURIComponent(ANTWORT), {method:"POST", body:cmd})
+      .then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); if (ok) ok(); })
+      .catch(function(e){ island({t:"Senden fehlgeschlagen", m:(e.message || String(e)) + ". Prüfe deine Internetverbindung.", icon:"warn", tone:"bad"}); }); }
+  function toggleSw(k){
+    if (!status || pend[k]) return;
+    var cur = k === "handel" ? status.aktiv : status.auto, want = !cur, rk = status.risk || {};
+    var A = k === "handel" ? (want ? {t:"Handel einschalten?", m:"Der Bot darf wieder kaufen und verkaufen, mit höchstens " + num(rk.p || 2, 0) + " % Verlust pro Trade.", ok:"Einschalten", cmd:"AN", done:"Handel ist an"}
+        : {t:"Handel ausschalten?", m:"Der Bot kauft dann nichts mehr. Offene Käufe behalten ihren Stop-Loss bei Bitvavo.", ok:"Ausschalten", cmd:"AUS", d:1, done:"Handel ist aus"})
+      : (want ? {t:"Automatik einschalten?", m:"Der Bot kauft Signale freigegebener Strategien selbst, ohne dich vorher zu fragen.", ok:"Einschalten", cmd:"AUTO-AN", done:"Automatik ist an"}
+        : {t:"Automatik ausschalten?", m:"Der Bot fragt dich dann vor jedem Kauf.", ok:"Ausschalten", cmd:"AUTO-AUS", d:1, done:"Automatik ist aus"});
+    if (alive() !== "live") A.m += " Der Bot ist gerade offline. Er übernimmt es, sobald der PC wieder läuft.";
+    alertBox({t:A.t, m:A.m, b:[{t:"Abbrechen"}, {t:A.ok, s:A.d ? "destr" : "pref", f:function(){
+      send(A.cmd, function(){ pend[k] = {want:want, until:Date.now() + 300000, done:A.done}; renderHome();
+        island({t:(k === "handel" ? "Handel" : "Automatik") + " wird " + (want ? "eingeschaltet" : "ausgeschaltet"), m:"Der Bot übernimmt es in wenigen Sekunden.", icon:"check", tone:"ok"}); }); }}]}); }
+  function checkPend(){ ["handel", "auto"].forEach(function(k){ var p = pend[k]; if (!p || !status) return;
+    var cur = k === "handel" ? status.aktiv : status.auto;
+    if (cur === p.want){ delete pend[k]; island({t:p.done, m:"Der Bot hat es übernommen.", icon:"check", tone:"ok"}); renderHome(); }
+    else if (Date.now() > p.until){ delete pend[k]; island({t:"Keine Antwort vom Bot", m:"Der Befehl wurde noch nicht ausgeführt. Ist der PC an?", icon:"warn", tone:"bad"}); renderHome(); } }); }
+  function confirmBuy(x){ var m = x.getAttribute("data-m"), e = +x.getAttribute("data-eur"), c = x.getAttribute("data-buy");
+    alertBox({t:sym(m) + " kaufen?", m:"Der Bot kauft für etwa " + eur(e) + " und legt sofort den Stop-Loss bei Bitvavo an.", b:[{t:"Abbrechen"}, {t:"Kaufen", s:"pref", f:function(){
+      send("KAUF-" + c, function(){ island({t:"Kauf wird ausgeführt", m:sym(m) + " für etwa " + eur(e), icon:"haendler", tone:"ok"}); }); }}]}); }
+  function confirmSell(x){ var m = x.getAttribute("data-m"), seit = x.getAttribute("data-sell"), p = ((status && status.pos) || []).filter(function(q){ return String(q.seit) === seit; })[0], v = p ? posVal(p) : null;
+    alertBox({t:sym(m) + " jetzt verkaufen?", m:"Der Bot verkauft die ganze Position zum aktuellen Kurs" + (v ? " (etwa " + eur(v) + ")" : "") + " und löscht den Stop-Loss.", b:[{t:"Abbrechen"}, {t:"Verkaufen", s:"destr", f:function(){
+      send("VERKAUF-" + seit, function(){ island({t:"Verkauf wird ausgeführt", m:sym(m) + " wird verkauft.", icon:"haendler", tone:"ok"}); }); }}]}); }
+
+  /* ---------- Tabs ---------- */
+  var TITLES = {home:"Übersicht", bots:"Bots", strat:"Strategien", markt:"Markt", verlauf:"Verlauf"}, TICON = {home:"rings", bots:"grid", strat:"trophy", markt:"chart", verlauf:"clock"};
+  function showTab(t){
+    if (TABS.indexOf(t) < 0) t = "home";
+    var same = t === tab && $("v-" + t).classList.contains("on");
+    tab = t; store("bv_tab", t);
+    qsa("#tabs button").forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-tab") === t); b.setAttribute("aria-current", b.getAttribute("data-tab") === t ? "page" : "false"); });
+    qsa(".view").forEach(function(v){ v.classList.toggle("on", v.id === "v-" + t); });
+    setText($("navT"), TITLES[t]);
+    var v = $("v-" + t);
+    if (same && v.scrollTop > 0) v.scrollTo({top:0, behavior:RM ? "auto" : "smooth"});
+    onScroll();
+    if (t === "bots") setTimeout(replayFlight, 380);
+    if (t === "markt") loadSparks();
+    renderAll();
+  }
+  function onScroll(){ var v = $("v-" + tab); $("nav").classList.toggle("solid", v.scrollTop > 40); }
+
+  /* ---------- Alles zeichnen ---------- */
+  function renderNav(){ var s = alive(), L = $("live");
+    L.className = s === "live" ? "ok" : (s === "off" || s === "stopped") ? "bad" : "";
+    setText($("liveT"), {live:"Live", wait:"Verbinde", off:"Offline", stopped:"Gestoppt", setup:"Einrichten"}[s]); }
+  function renderAll(){ renderNav(); renderHome(); renderBots(); renderStrat(); renderMarkt(); renderVerlauf(); updateSheet(); updateTimes(); }
+  function updateTimes(){
+    qsa("[data-ago]").forEach(function(el){ setText(el, ago(+el.getAttribute("data-ago"))); });
+    qsa("[data-left]").forEach(function(el){ setText(el, "noch " + left(+el.getAttribute("data-left"))); }); }
+
+  /* ---------- Daten ---------- */
+  function onStatus(st){
+    if (!st || (status && st.t < status.t)) return;
+    status = st; statusErr = ""; lastStatusFetch = Date.now();
+    var M = st.msg || [], mT = M.reduce(function(a, m){ return Math.max(a, m.t); }, 0);
+    if (!lastMsgT) lastMsgT = mT;
+    var neu = M.filter(function(m){ return m.t > lastMsgT; }).sort(function(a, b){ return a.t - b.t; });
+    if (neu.length > 2) island({t:neu.length + " neue Meldungen", m:clean(neu[neu.length - 1].ti), icon:"melder", go:"msg"});
+    else neu.forEach(function(m){ island({t:clean(m.ti), m:clean(m.tx), icon:msgBot(m.ti), tone:msgTone(m.ti), go:"msg"}); });
+    if (mT > lastMsgT){ lastMsgT = mT; store("bv_lm_" + KANAL, String(mT)); }
+    var F = sortedFeed(), fT = F.length ? F[F.length - 1].t : 0;
+    if (!SEEN._base){ SEEN._base = fT || Date.now(); saveSeen(); }
+    if (lastFeedT){ var nf = F.filter(function(f){ return f.t > lastFeedT; }); if (nf.length && tab === "bots") queueFlights(nf.slice(-4)); }
+    lastFeedT = Math.max(lastFeedT, fT) || Date.now();
+    checkPend(); renderAll();
+  }
+  function anhang(m){ return m.attachment && /json/.test(m.attachment.type || m.attachment.name || "") && m.attachment.url; }
+  function ladeAnhang(m){ fetch(m.attachment.url, {cache:"no-store"}).then(function(r){ return r.json(); }).then(onStatus).catch(function(){}); }
   function fetchStatus(){
     if (!KANAL) return;
-    fetch(SERVER.replace(/\/$/,"") + "/" + encodeURIComponent(KANAL) + "/json?poll=1&since=latest", {cache:"no-store"})
-      .then(function(r){ if(!r.ok) throw new Error("ntfy HTTP "+r.status); return r.text(); })
-      .then(function(t){
-        var lines = t.split("\n").filter(Boolean), last = null;
-        lines.forEach(function(l){ try{ var m = JSON.parse(l); if (m.event==="message" && ((m.message && m.message.charAt(0)==="{") || anhang(m))) last = m; }catch(e){} });
-        if (last && anhang(last)) ladeAnhang(last);
-        else if (last) { var st = JSON.parse(last.message); if (!status || st.t >= status.t) status = st; }
-        statusErr = ""; lastStatusFetch = Date.now(); render();
-      })
-      .catch(function(e){ statusErr = String(e.message||e); render(); });
-  }
-  // Zu grosse Lebenszeichen legt ntfy als Datei-Anhang ab - dann den Anhang laden
-  function anhang(m){ return m.attachment && /json/.test(m.attachment.type||m.attachment.name||"") && m.attachment.url; }
-  function ladeAnhang(m){
-    fetch(m.attachment.url, {cache:"no-store"}).then(function(r){ return r.json(); })
-      .then(function(st){ if (!status || st.t >= status.t) status = st; statusErr = ""; lastStatusFetch = Date.now(); render(); })
-      .catch(function(){});
-  }
-  // Live-Verbindung: neue Lebenszeichen kommen sofort, ohne staendiges Nachfragen (schont das ntfy-Limit)
+    fetch(NTFY + "/" + encodeURIComponent(KANAL) + "/json?poll=1&since=latest", {cache:"no-store"})
+      .then(function(r){ if (!r.ok) throw new Error("ntfy HTTP " + r.status); return r.text(); })
+      .then(function(t){ var last = null;
+        t.split("\n").filter(Boolean).forEach(function(l){ try{ var m = JSON.parse(l); if (m.event === "message" && ((m.message && m.message.charAt(0) === "{") || anhang(m))) last = m; }catch(e){} });
+        lastStatusFetch = Date.now();
+        if (last && anhang(last)) ladeAnhang(last); else if (last) onStatus(JSON.parse(last.message)); else renderAll(); })
+      .catch(function(e){ statusErr = String(e.message || e); lastStatusFetch = lastStatusFetch || Date.now(); renderAll(); }); }
   var sseOk = false, es = null, live = false;
   function startLive(){
     if (!KANAL || !window.EventSource || es) return;
-    es = new EventSource(SERVER.replace(/\/$/,"") + "/" + encodeURIComponent(KANAL) + "/sse");
+    es = new EventSource(NTFY + "/" + encodeURIComponent(KANAL) + "/sse");
     es.onopen = function(){ sseOk = live = true; };
     es.onerror = function(){ sseOk = live = false; };
-    es.onmessage = function(ev){
-      try { var m = JSON.parse(ev.data); if (m.event==="message" && anhang(m)) { ladeAnhang(m); return; }
-        if (m.event==="message" && m.message && m.message.charAt(0)==="{") {
-        var st = JSON.parse(m.message); if (!status || st.t >= status.t) status = st; statusErr = ""; lastStatusFetch = Date.now(); render(); } } catch(e){}
-    };
-  }
-  // ---------- Trend live: Tageskerzen direkt von Bitvavo, Schnitt + Abstand zum Live-Kurs
-  var daily = {}, lastDaily = 0;
-  function fetchDaily(){
-    var mk = (status && status.tr && status.tr.length) ? status.tr.map(function(x){return x.m;}) : ["BTC-EUR","ETH-EUR"];
-    var n = (status && status.tr_sma) || 50;
-    lastDaily = Date.now();
-    mk.forEach(function(m){
-      fetch("https://api.bitvavo.com/v2/"+m+"/candles?interval=1d&limit="+(n+3), {cache:"no-store"})
-        .then(function(r){ return r.json(); })
-        .then(function(rows){
-          rows.sort(function(a,b){return a[0]-b[0];});
-          if (rows.length && rows[rows.length-1][0] + 86400000 > Date.now()) rows = rows.slice(0,-1);   // laufende Kerze weg
-          var c = rows.map(function(r){return parseFloat(r[4]);}).slice(-n);
-          if (c.length < n) return;
-          daily[m] = {s: c.reduce(function(a,b){return a+b;},0)/n, last: c[c.length-1]};
-          render();
-        }).catch(function(){});
-    });
-  }
-  function trendLive(m){
-    var d = daily[m]; if (!d) return null;
-    var live = prices[m] || d.last;
-    return {m:m, s:d.s, k:live, last:d.last, ok:d.last > d.s, a:(live/d.s-1)*100};
-  }
-  function renderStrat(){
-    var T = status.strat; if (!T || !T.stand) return;
-    $("stSub").textContent = "Test vom "+new Date(T.stand).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})+" Uhr · "+T.nm+" Coins";
-    var keys = Object.keys(T.s).sort(function(a,b){
-      var ra = T.rang.indexOf(a), rb = T.rang.indexOf(b); ra = ra<0?99:ra; rb = rb<0?99:rb; return ra-rb; });
-    var rows = keys.map(function(k){ var v = T.s[k], rg = T.rang.indexOf(k);
-      return '<tr><td>'+(rg>=0?'<b>'+(rg+1)+'.</b> ':'')+esc(v[0])+(v[1]==="gesperrt"&&v[7]?'<span class="sx">'+esc(v[7])+'</span>':'')+'</td><td>'+
-        (v[1]==="frei"?'<span class="pill g">FREI</span>':'<span class="pill r">GESPERRT</span>')+'</td><td class="r">'+v[2]+'</td><td class="r '+cls(v[3])+'">'+sgn(v[3],2)+'</td>'+
-        '<td class="r hide-s">'+Math.round(v[4]*100)+' %</td><td class="r hide-s '+cls(v[5])+'">'+sgn(v[5],2)+'</td></tr>'; }).join("");
-    var G = (T.sig||[]).map(function(x){ return '<span class="pill b" style="margin:2px">'+esc(x.m.replace("-EUR",""))+' · '+esc((T.s[x.k]||[x.k])[0])+'</span>'; }).join(" ");
-    $("strat").innerHTML = '<table><tr><th>Strategie</th><th>Status</th><th class="r">Test-Trades</th><th class="r">Ø je Trade</th><th class="r hide-s">Treffer</th><th class="r hide-s">letzte 180 T.</th></tr>'+rows+'</table>'+
-      (G ? '<div class="note">Letzte Signale: '+G+'</div>' : '')+
-      '<div class="note">„Ø je Trade“ in R: +1 R = so viel Gewinn, wie maximal riskiert wird (2 % vom Konto). Der Lern-Bot testet täglich um 01:05 alle Strategien neu und gibt nur robuste frei. Gekauft wird nur bei einem Signal einer freien Strategie – kein Signal, kein Trade.</div>';
-  }
-  function renderTrend(){
-    var mk = (status.tr && status.tr.length) ? status.tr.map(function(x){return x.m;}) : ["BTC-EUR","ETH-EUR"];
-    var n = status.tr_sma || 50;
-    var next = new Date(); next.setUTCHours(24,0,0,0);
-    $("trSub").textContent = "nächster Tagesschluss "+hm(next.getTime())+" Uhr";
-    var rows = mk.map(function(m){
-      var t = trendLive(m); if (!t) return '';
-      var halt = (status.pos||[]).some(function(p){ return p.art==="trend" && p.m===m; });
-      var st = halt ? '<span class="pill b">GEKAUFT</span>' : t.ok ? '<span class="pill g">AUFWÄRTS</span>' : '<span class="pill r">ABWÄRTS</span>';
-      return '<tr><td><b>'+m.replace("-EUR","")+'</b></td><td>'+st+'</td><td class="r">'+pr(t.k)+'</td><td class="r hide-s">'+pr(t.s)+'</td><td class="r '+cls(t.a)+'">'+sgn(t.a,1)+' %</td></tr>';
-    }).join("");
-    if (!rows) return;
-    var any = mk.some(function(m){ var t=trendLive(m); return t && t.ok; });
-    $("trend").innerHTML = '<table><tr><th>Coin</th><th>Trend</th><th class="r">Kurs live</th><th class="r hide-s">'+n+'-Tage-Schnitt</th><th class="r">Abstand</th></tr>'+rows+'</table>'+
-      '<div class="note">'+(any ? 'Großer Markt im Aufwärtstrend – Trend-Strategien finden jetzt eher Signale.'
-        : 'Großer Markt im Abwärtstrend – Trend-Signale sind gerade selten. Einzelne Coins können trotzdem Signale geben.')+'</div>';
-  }
+    es.onmessage = function(ev){ try{ var m = JSON.parse(ev.data); if (m.event !== "message") return; if (anhang(m)){ ladeAnhang(m); return; }
+      if (m.message && m.message.charAt(0) === "{") onStatus(JSON.parse(m.message)); }catch(e){} }; }
   function fetchPrices(){
-    fetch("https://api.bitvavo.com/v2/ticker/24h", {cache:"no-store"})
-      .then(function(r){ if(!r.ok) throw new Error("Bitvavo HTTP "+r.status); return r.json(); })
-      .then(function(rows){
-        rows.forEach(function(t){ var p=parseFloat(t.last), o=parseFloat(t.open); if(p>0){ prices[t.market]=p; changes[t.market]= o>0 ? (p/o-1)*100 : null; } });
-        $("pErr").textContent = ""; render();
-      })
-      .catch(function(e){ $("pErr").textContent = "Kurse gerade nicht erreichbar: " + (e.message||e); });
-  }
+    fetch(BV + "/ticker/24h", {cache:"no-store"}).then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function(rows){ rows.forEach(function(t){ var p = parseFloat(t.last), o = parseFloat(t.open); if (p > 0){ prices[t.market] = p; changes[t.market] = o > 0 ? (p / o - 1) * 100 : null;
+          tick24[t.market] = {high:parseFloat(t.high), low:parseFloat(t.low), vq:parseFloat(t.volumeQuote) || 0}; } });
+        renderHome(); renderMarkt(); if (segV === "sig") renderVerlauf(); if (tab === "bots" || sheetKey) updateSheet(); updateTimes(); })
+      .catch(function(){}); }
+  function fetchDaily(m){
+    return fetch(BV + "/" + m + "/candles?interval=1d&limit=53", {cache:"no-store"}).then(function(r){ return r.json(); }).then(function(rows){
+      rows.sort(function(a, b){ return a[0] - b[0]; });
+      if (rows.length && rows[rows.length - 1][0] + 864e5 > Date.now()) rows = rows.slice(0, -1);
+      var c = rows.map(function(r){ return parseFloat(r[4]); }).slice(-50); if (c.length < 50) return;
+      daily[m] = {s:c.reduce(function(a, b){ return a + b; }, 0) / 50, last:c[c.length - 1], t:Date.now()};
+      renderMarkt(); updateSheet(); }).catch(function(){}); }
+  function trendLive(m){ var d = daily[m]; if (!d) return null; var lv = prices[m] || d.last; return {m:m, s:d.s, k:lv, ok:d.last > d.s, a:(lv / d.s - 1) * 100}; }
+  var sparkBusy = false;
+  function loadSparks(){
+    if (sparkBusy) return; var todo = marketList().filter(function(m){ return !sparkT[m] || Date.now() - sparkT[m] > 600000; }); if (!todo.length) return;
+    sparkBusy = true;
+    (function next(){ var m = todo.shift(); if (!m){ sparkBusy = false; renderMarkt(); return; }
+      fetch(BV + "/" + m + "/candles?interval=1h&limit=24", {cache:"no-store"}).then(function(r){ return r.json(); })
+        .then(function(rows){ sparks[m] = rows.sort(function(a, b){ return a[0] - b[0]; }).map(function(r){ return parseFloat(r[4]); }); sparkT[m] = Date.now(); })
+        .catch(function(){}).then(function(){ if (todo.length % 4 === 0) renderMarkt(); setTimeout(next, 90); }); })(); }
+  function loadNames(){ if (Object.keys(names).length) return;
+    fetch(BV + "/assets", {cache:"force-cache"}).then(function(r){ return r.json(); }).then(function(rows){ var n = {}; rows.forEach(function(a){ if (a.symbol && a.name) n[a.symbol] = a.name; });
+      names = n; store("bv_names", JSON.stringify({t:Date.now(), n:n})); renderMarkt(); updateSheet(); }).catch(function(){}); }
 
-  var MOD = [
-    ["markt","Markt-Wähler","sucht die umsatzstärksten Coins"],
-    ["scan","Scanner","prüft alle Coins, sofort nach jedem 15-Min-Schluss"],
-    ["plan","Planer","legt Einstieg, Stop und Ziel fest"],
-    ["sim","Zeitmaschine","spielt den Trade 2000-mal durch"],
-    ["size","Budget","rechnet aus, wie viel gekauft wird"],
-    ["risk","Risiko-Wächter","PASS oder BLOCK nach deinen Limits"],
-    ["melder","Melder","schickt Meldungen aufs Handy"],
-    ["best","Bestätigung","wartet auf deinen KAUFEN-Knopf"],
-    ["haendler","Händler","kauft und setzt den Stop-Loss"],
-    ["pos","Positions-Wächter","prüft alle 2 s, verkauft am Ziel oder nach 24 h"],
-    ["bericht","Alarm & Bericht","Journal, Alarme, Tagesbericht"],
-    ["lern","Lern-Bot","lernt aus jedem Ergebnis, stündlich"],
-    ["trend","Markt-Trend","beobachtet BTC/ETH im Tageschart"],
-    ["strat","Strategie-Bot","handelt die besten freigegebenen Strategien, max. 2 % Risiko"]];
-  var NAME = {}; MOD.forEach(function(m){ NAME[m[0]] = m[1]; });
-  var seenFeed = 0, flashUntil = {};
-  function renderBots(alive){
-    var mod = status.mod || {}, now = Date.now();
-    $("botsSub").textContent = alive ? "Stand vom letzten Update ("+ago(status.t)+") – die Bots arbeiten dazwischen weiter" : "alle pausiert – Bot ist aus";
-    var feed = status.feed || [], newest = 0;
-    feed.forEach(function(f){ if (f.t > seenFeed) { if (seenFeed) { flashUntil[f.a] = {u: now+4000, c:"flash"}; if (f.b) flashUntil[f.b] = {u: now+4000, c:"flash-in"}; } } newest = Math.max(newest, f.t); });
-    var firstRender = !seenFeed; 
-    $("bots").innerHTML = MOD.map(function(m, i){
-      var d = mod[m[0]] || {}, age = d.t ? status.t - d.t : null, c = "off";
-      if (alive && d.t) c = (age <= 3*60000) ? "work" : "ready";
-      var fl = flashUntil[m[0]] && flashUntil[m[0]].u > now ? " "+flashUntil[m[0]].c : "";
-      var lab = !alive ? "pausiert" : !d.t ? "noch nichts" : c==="work" ? "arbeitet" : "bereit";
-      return '<div class="bot '+c+fl+'"><div class="hd"><span class="no">'+(i+1)+'</span><span class="nm">'+m[1]+'</span><span class="st" title="'+lab+'"></span></div>'+
-        '<div class="rl">'+m[2]+'</div><div class="tx">'+(d.x?esc(d.x):'<span style="color:var(--mut)">–</span>')+'</div>'+
-        '<div class="ft"><span>'+lab+(d.t?" · "+hm(d.t):"")+'</span><span>'+(d.n?d.n+"× heute":"")+'</span></div></div>';
-    }).join("");
-    var F = feed.slice().reverse();
-    $("chat").innerHTML = F.length ? F.map(function(f){
-      var isNew = !firstRender && f.t > seenFeed;
-      return '<div class="msg'+(isNew?" new":"")+'"><span class="tm">'+hm(f.t)+'</span><div><div class="wh">'+(NAME[f.a]||esc(f.a))+
-        (f.b?' <span style="color:var(--mut)">→</span> <span class="to">'+(NAME[f.b]||esc(f.b))+'</span>':'')+'</div><div>'+esc(f.x)+'</div></div></div>';
-    }).join("") : '<div class="empty">Noch keine Nachrichten – sie erscheinen, sobald der Scanner etwas findet.</div>';
-    if (newest > seenFeed) seenFeed = newest;
-  }
-  // ---------- Befehle an den Bot (ueber den geheimen Antwortkanal)
-  var armed = {}, sentMsg = "", sentUntil = 0;
-  function send(cmd, label){
-    if (!ANTWORT) return;
-    fetch(SERVER.replace(/\/$/,"") + "/" + encodeURIComponent(ANTWORT), {method:"POST", body:cmd})
-      .then(function(r){ if(!r.ok) throw new Error("HTTP "+r.status); sentMsg = "✓ "+label+" gesendet – der Bot führt es in wenigen Sekunden aus, die App zeigt das Ergebnis gleich danach."; sentUntil = Date.now()+180000; render(); })
-      .catch(function(e){ sentMsg = "Senden fehlgeschlagen: "+(e.message||e); sentUntil = Date.now()+30000; render(); });
-  }
+  /* ---------- Bedienung ---------- */
   document.addEventListener("click", function(e){
-    var b = e.target.closest("button[data-cmd]"); if (!b || b.disabled) return;
-    var id = b.getAttribute("data-cmd");
-    if (armed[id] && armed[id] > Date.now()) { delete armed[id]; send(id, b.getAttribute("data-label")); }
-    else { armed = {}; armed[id] = Date.now() + 5000; }
-    render();
+    var t = e.target, x;
+    if ((x = t.closest("[data-al]"))){ var b = alertBtns[+x.getAttribute("data-al")]; alertClose(); if (b && b.f) b.f(); return; }
+    if (t.closest("#alert")) return;
+    if (t.closest("#island")){ var go = $("island")._go; isHide(); if (go === "msg"){ closeSheet(); segV = "msg"; store("bv_seg", segV); showTab("verlauf"); } return; }
+    if ((x = t.closest("[data-buy]"))){ confirmBuy(x); return; }
+    if ((x = t.closest("[data-sell]"))){ confirmSell(x); return; }
+    if ((x = t.closest("[data-sw]"))){ if (!x.disabled){ haptic(); toggleSw(x.getAttribute("data-sw")); } return; }
+    if ((x = t.closest("[data-range]"))){ if (sheetKey && sheetKey.indexOf("coin:") === 0){ haptic(); loadRange(sheetKey.slice(5), x.getAttribute("data-range")); } return; }
+    if ((x = t.closest("[data-seg]"))){ segV = x.getAttribute("data-seg"); store("bv_seg", segV); haptic(); renderVerlauf(); $("v-verlauf").scrollTop = 0; return; }
+    if ((x = t.closest("[data-nt]"))){ x.classList.toggle("open"); return; }
+    if ((x = t.closest("[data-open]"))){ openSheet(x.getAttribute("data-open")); return; }
+    if ((x = t.closest("[data-tab]"))){ if (x.hasAttribute("data-go")){ segV = x.getAttribute("data-go"); store("bv_seg", segV); } closeSheet(); showTab(x.getAttribute("data-tab")); return; }
+    if (t.closest("#shX") || t === $("backdrop")){ closeSheet(); return; }
   });
-  function btn(cmd, cls, text, label, dis){
-    var a = armed[cmd] && armed[cmd] > Date.now();
-    return '<button class="btn '+cls+(a?" armed":"")+'" data-cmd="'+esc(cmd)+'" data-label="'+esc(label)+'"'+(dis?" disabled":"")+'>'+(a?"Sicher? Nochmal tippen":text)+'</button>';
-  }
+  document.addEventListener("keydown", function(e){
+    if (e.key === "Escape"){ if ($("alert").classList.contains("on")) alertClose(); else closeSheet(); return; }
+    if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches('[role="button"]')){ e.preventDefault(); e.target.click(); } });
+  qsa(".view").forEach(function(v){ v.addEventListener("scroll", function(){ if (v.id === "v-" + tab) onScroll(); }, {passive:true}); });
+  $("shB").addEventListener("scroll", function(){ $("sheet").classList.toggle("sc", $("shB").scrollTop > 48); }, {passive:true});
+  // Blatt mit dem Finger nach unten wegziehen
+  (function(){ var sh = $("sheet"), hd = qs(".hd", sh), drag = null;
+    hd.addEventListener("pointerdown", function(e){ if (e.target.closest(".x")) return; drag = {y:e.clientY, t:Date.now(), dy:0}; sh.classList.add("drag"); try{ hd.setPointerCapture(e.pointerId); }catch(x){} });
+    hd.addEventListener("pointermove", function(e){ if (!drag) return; drag.dy = Math.max(0, e.clientY - drag.y); sh.style.transform = "translateY(" + drag.dy + "px)"; });
+    function end(){ if (!drag) return; var v = drag.dy / Math.max(1, Date.now() - drag.t), dy = drag.dy; drag = null; sh.classList.remove("drag"); sh.style.transform = "";
+      if (dy > 110 || (v > .6 && dy > 30)) closeSheet(); }
+    hd.addEventListener("pointerup", end); hd.addEventListener("pointercancel", end); })();
+  // Im Chart mit dem Finger über den Verlauf fahren
+  (function(){ var down = false;
+    document.addEventListener("pointerdown", function(e){ if (!e.target.closest || !e.target.closest("#chart")) return; down = true; scrubShow(chartAt(e)); });
+    document.addEventListener("pointermove", function(e){ var inC = e.target.closest && e.target.closest("#chart"); if (down || (inC && e.pointerType === "mouse")) scrubShow(chartAt(e)); else if (scrubbing && e.pointerType === "mouse") scrubHide(); });
+    ["pointerup", "pointercancel"].forEach(function(n){ document.addEventListener(n, function(){ if (down){ down = false; scrubHide(); } }); }); })();
+  window.addEventListener("resize", function(){ if (sheetKey && sheetKey.indexOf("coin:") === 0){ var m = sheetKey.slice(5), c = chartCache[m + "|" + chartRange]; if (c) drawChart(m, c.rows, false); } });
+  $("save").addEventListener("click", function(){ var v = $("kanal").value.trim(); if (!/^[A-Za-z0-9_-]{8,}$/.test(v)){ $("kanal").focus(); return; }
+    KANAL = v; store(LS, v); $("setup").hidden = true; fetchStatus(); startLive(); renderAll(); });
 
-  function renderLern(){
-    var L = status.lern; if (!L || !L.stand) return;
-    $("lernSub").textContent = "Stand "+hm(L.stand)+" Uhr · aus "+L.n+" Signalen";
-    var rows = Object.keys(L.s||{}).map(function(k){ var v=L.s[k];
-      return '<tr><td><b>'+(SETUPS[k]||esc(k))+'</b></td><td>'+(v[0]==="gesperrt"?'<span class="pill r">GESPERRT</span>':'<span class="pill g">AKTIV</span>')+
-        '</td><td class="r">'+v[1]+'</td><td class="r '+cls(v[2])+'">'+(v[1]?sgn(v[2],2)+" %":"–")+'</td><td class="r hide-s">'+v[3]+' / '+v[4]+'</td></tr>'; }).join("");
-    $("lern").innerHTML = '<table><tr><th>Setup</th><th>Status</th><th class="r">Signale</th><th class="r">Schnitt/Trade</th><th class="r hide-s">Stop ATR / Ziel R</th></tr>'+rows+'</table>'+
-      '<div class="note">Die Zeitmaschine trifft in Wirklichkeit '+Math.round((L.f||1)*100)+' % so oft wie vorhergesagt – der Lern-Bot rechnet damit. '+
-      (L.c ? L.c+' Coin(s) gesperrt. ' : '')+'Gekauft wird nur, wenn der Erwartungswert nach Gebühren positiv ist.</div>'+
-      ((L.a||[]).length ? '<div class="chat" style="margin-top:8px">'+L.a.slice().reverse().map(function(x){ return '<div class="msg"><span class="tm">neu</span><div>'+esc(x)+'</div></div>'; }).join("")+'</div>' : '');
-  }
-  // ---------- Anzeige
-  function render(){
-    var hero=$("hero"), T=$("heroT"), S=$("heroS");
-    if (!KANAL) { $("setup").style.display="block"; hero.className="hero wait"; T.textContent="Noch nicht eingerichtet"; S.textContent="Status-Kanal eintragen"; return; }
-    if (!status) {
-      hero.className="hero off"; T.textContent = "Bot inaktiv – PC aus oder Monitor gestoppt";
-      S.textContent = statusErr ? "Status nicht abrufbar: "+statusErr : "In den letzten 12 Stunden kam kein Lebenszeichen vom Bot.";
-    } else {
-      var limit = Math.max(25, (status.status_min||10)*2.5) * 60000, age = Date.now()-status.t;
-      if (status.gestoppt) { hero.className="hero off"; T.textContent="Bot gestoppt – Monitor wurde beendet"; S.textContent="Beendet "+ago(status.t)+" ("+hm(status.t)+" Uhr)"; }
-      else if (age > limit) { hero.className="hero off"; T.textContent="Bot inaktiv – PC aus oder Monitor gestoppt"; S.textContent="Letztes Lebenszeichen "+ago(status.t)+" ("+hm(status.t)+" Uhr)"; }
-      else { hero.className="hero ok"; T.textContent = status.aktiv ? "Bot aktiv – überwacht den Markt" : "Bot läuft – nur Meldungen, Handel ist aus";
-        var naechst = status.t + (status.status_min||15)*60000 - Date.now();
-        var runden = (status.runden||0) + Math.max(0, Math.floor((Date.now()-status.t)/((status.takt||60)*1000+5000)));
-        S.textContent = "Scannt "+(status.maerkte||[]).length+" Coins sofort nach jedem 15-Min-Schluss · Positionen alle 2 s · ca. "+runden+" Runden seit Start · Bot-Daten "+ago(status.t)+
-          (live ? " · Live-Verbindung ✓" : "")+
-          (naechst > 0 ? " · Kurse, Guthaben & Gewinn/Verlust live, Käufe/Verkäufe sofort" : " · nächstes Update gleich"); }
-      if (status.fehler) S.textContent += " · Hinweis: " + status.fehler;
-    }
-    if (!status) return;
-    var aliveNow = !status.gestoppt && (Date.now()-status.t) <= Math.max(25,(status.status_min||10)*2.5)*60000;
-    renderBots(aliveNow); renderLern(); renderTrend(); renderStrat();
-    $("botsN").textContent = MOD.length;
-
-    var MS = (status.msg||[]).slice().reverse();
-    $("meld").innerHTML = MS.length ? MS.map(function(x){
-      var c = /^(Nicht gekauft|Stop-Loss|ACHTUNG|Kauf fehlgeschlagen|Automatischer Kauf fehlgeschlagen|Befehl fehlgeschlagen)/.test(x.ti) ? " bad"
-            : /^(Ziel erreicht|Gekauft|Automatisch gekauft|Verkauf per App)/.test(x.ti) ? " good" : "";
-      return '<div class="msg'+c+'"><span class="tm">'+hm(x.t)+'</span><div><div class="wh">'+esc(x.ti)+'</div><div>'+esc(x.tx)+'</div></div></div>';
-    }).join("") : '<div class="empty">Noch keine Meldungen – hier steht z. B., wenn etwas gekauft, verkauft oder nicht gekauft wurde.</div>';
-
-    $("kHandel").innerHTML = status.aktiv ? '<span class="pill g">AN</span>' : '<span class="pill r">AUS</span>';
-    if (!ANTWORT) {
-      $("ctl").innerHTML = ""; $("ctlNote").textContent = "Für die Knöpfe den neuen Link aus dem Chat einmal öffnen.";
-    } else {
-      $("ctl").innerHTML = (status.aktiv ? btn("AUS","stop","Alles ausschalten","Ausschalten") +
-          '<span style="color:var(--mut);font-size:13px">Bot kauft dann nichts mehr. Offene Käufe behalten ihren Stop-Loss.</span>'
-        : btn("AN","go","Handel wieder einschalten","Einschalten") +
-          '<span style="color:var(--mut);font-size:13px">Handel ist aus – der Bot meldet nur noch.</span>') +
-        '<div style="flex-basis:100%;height:0"></div>' +
-        (status.auto ? '<span class="pill g">AUTOMATIK AN</span>' + btn("AUTO-AUS","neutral","Automatik aus","Automatik aus") +
-          '<span style="color:var(--mut);font-size:13px">Kauft bewiesene Setups selbst, alles andere fragt er dich.</span>'
-        : '<span class="pill r">AUTOMATIK AUS</span>' + btn("AUTO-AN","go","Automatik ein","Automatik ein") +
-          '<span style="color:var(--mut);font-size:13px">Kauft nur nach deinem KAUFEN-Knopf.</span>');
-      $("ctlNote").innerHTML = (sentUntil > Date.now() ? '<span class="ok">'+esc(sentMsg)+'</span> ' : '') +
-        (aliveNow ? "" : "Bot ist gerade aus – der Befehl wird ausgeführt, sobald der PC wieder läuft.");
-    }
-    var MG = status.mengen, gw = null;
-    if (MG) { gw = 0; Object.keys(MG).forEach(function(k){ gw += k==="EUR" ? MG[k] : (prices[k+"-EUR"]||0)*MG[k]; }); }
-    else if (status.kw != null) gw = status.kw;
-    $("kEur").innerHTML = gw==null ? (status.eur==null ? "–" : eur(status.eur)) :
-      eur(gw)+' <small style="color:var(--mut);font-size:12px">('+eur(status.eur||0)+' frei)</small>';
-    var j = status.j || {};
-    var Z = status.ziel;
-    $("kHeute").innerHTML = '<span class="'+cls(j.heute)+'">'+sgn(j.heute,2)+' €</span>'+
-      (Z ? ' <small style="color:var(--mut);font-size:12px">('+sgn(Z.ist,2)+' % · Ziel '+eur(Z.soll_eur)+(Z.ist>=Z.p?' ✓':'')+')</small>' : '');
-    $("kGes").innerHTML = '<span class="'+cls(j.gesamt)+'">'+sgn(j.gesamt,2)+' €</span> <small style="color:var(--mut);font-size:12px">('+(j.n||0)+' Trades)</small>';
-
-    // Position
-    var P = status.pos||[];
-    $("pos").innerHTML = P.length ? P.map(function(p){
-      var live = prices[p.m], menge = parseFloat(p.menge), wert = live ? live*menge*(1-0.0025) : null, pl = wert!=null ? wert - p.k : null;
-      var tr = p.art === "trend" || p.art === "strat", tl = p.art === "trend" ? trendLive(p.m) : null;
-      var lo = p.st, hi = tr ? Math.max(p.e*1.3, (live||p.e)*1.05) : p.z, pos = live ? Math.min(100,Math.max(0,(live-lo)/(hi-lo)*100)) : null, ep = (p.e-lo)/(hi-lo)*100;
-      return '<div><div class="row"><div><b>'+esc(p.m)+'</b> <span class="pill b">'+(p.sn ? esc(p.sn) : tr?"Trend":"offen")+'</span></div><div class="big '+cls(pl)+'">'+(pl==null?"–":sgn(pl,2)+" €")+'</div></div>'+
-        '<div class="row" style="color:var(--mut);font-size:13px"><span>'+esc(p.menge)+' · Einstieg '+pr(p.e)+' · jetzt '+(live?pr(live):"–")+'</span><span>'+(pl==null?"":sgn(pl/p.k*100,1)+" %")+'</span></div>'+
-        '<div class="bar"><div class="e" style="left:'+ep+'%"></div>'+(pos==null?"":'<div class="m" style="left:calc('+pos+'% - 1px)"></div>')+'</div>'+
-        '<div class="barl"><span>'+(p.art==="trend"?"Not-Stop ":"Stop ")+pr(lo)+'</span><span>'+(tr?"kein festes Ziel – Verkauf nach Regel":"Ziel "+pr(hi))+'</span></div>'+
-        '<div style="color:var(--mut);font-size:13px;margin-top:6px">Gekauft '+hm(p.seit)+' Uhr · '+(tr ?
-          (p.art==="strat" ? 'verkauft automatisch nach der Regel der Strategie oder am Stop'
-          : 'verkauft automatisch, wenn ein Tagesschluss unter den '+(status.tr_sma||50)+'-Tage-Schnitt'+((tl||p.sma)?' ('+pr(tl?tl.s:p.sma)+')':'')+' fällt')
-          : 'verkauft spätestens in '+left(p.dl))+'</div>'+
-        (ANTWORT ? '<div style="margin-top:10px">'+btn("VERKAUF-"+p.seit,"neutral","Jetzt verkaufen","Verkauf "+p.m, !aliveNow)+'</div>' : '')+'</div>';
-    }).join("") : '<div class="empty">Keine offene Position.</div>';
-
-    // Vorschlaege
-    var aktivJetzt = !status.gestoppt && (Date.now()-status.t) <= Math.max(25,(status.status_min||10)*2.5)*60000;
-    var V = aktivJetzt ? (status.vor||[]).filter(function(v){ return v.bis > Date.now(); }) : [];
-    $("vor").innerHTML = V.length ? V.map(function(v){
-      return '<div style="margin-bottom:10px"><div class="row"><div><b>'+esc(v.m)+'</b> · '+(SETUPS[v.s]||esc(v.s))+(v.eur?' · ca. '+eur(v.eur):'')+'</div><div><span class="pill y">noch '+left(v.bis)+'</span></div></div>'+
-        (ANTWORT && v.c ? '<div style="margin-top:8px">'+btn("KAUF-"+v.c,"go","KAUFEN bestätigen","Kauf "+v.m)+'</div>'
-          : '<div style="color:var(--mut);font-size:13px">Drück auf dem Handy KAUFEN, dann kauft der Bot selbst.</div>')+'</div>';
-    }).join("") : '<div class="empty">'+(aktivJetzt ? 'Kein Kaufvorschlag offen.' : 'Bot ist aus – solange kommen keine Kaufvorschläge.')+'</div>';
-
-    // Signale
-    var G = (status.sig||[]).slice().reverse();
-    $("sig").innerHTML = G.length ? '<table><tr><th>Zeit</th><th>Coin</th><th class="hide-s">Setup</th><th>Check</th><th class="r">seit Signal</th></tr>'+
-      G.map(function(s){ var live=prices[s.m], ch = live ? (live/s.e-1)*100 : null;
-        return '<tr><td>'+hm(s.t+900000)+'</td><td><b>'+esc(s.m.replace("-EUR",""))+'</b></td><td class="hide-s">'+(SETUPS[s.s]||esc(s.s))+'</td><td>'+
-          (s.r==="PASS"?'<span class="pill g">PASS</span>':'<span class="pill r">BLOCK</span>')+(s.x?'<span class="sx">'+esc(s.x)+'</span>':'')+'</td><td class="r '+cls(ch)+'">'+(ch==null?"–":sgn(ch,2)+" %")+'</td></tr>'; }).join("")+'</table>'
-      : '<div class="empty">Noch keine Signale.</div>';
-
-    // Kurse
-    var M = ["BTC-EUR","ETH-EUR"]; P.forEach(function(p){ if(M.indexOf(p.m)<0) M.push(p.m); });
-    (status.maerkte||[]).forEach(function(b){ var m=b+"-EUR"; if(M.indexOf(m)<0 && M.length<14) M.push(m); });
-    if (Object.keys(prices).length) $("tick").innerHTML = M.filter(function(m){return prices[m];}).map(function(m){
-      var c=changes[m]; return '<span><b>'+m.replace("-EUR","")+'</b> '+pr(prices[m])+' <span class="'+cls(c)+'">'+(c==null?"":sgn(c,1)+"%")+'</span></span>'; }).join("");
-
-    // Trades
-    var L = (j.letzte||[]).slice().reverse();
-    $("trades").innerHTML = L.length ? '<table><tr><th>Datum</th><th>Coin</th><th class="hide-s">Grund</th><th class="r">Ergebnis</th></tr>'+
-      L.map(function(t){ return '<tr><td>'+esc(t.d.slice(8,10)+"."+t.d.slice(5,7)+". "+t.z)+'</td><td>'+esc(t.m.replace("-EUR",""))+'</td><td class="hide-s">'+esc(t.n)+'</td><td class="r '+cls(t.r)+'">'+sgn(t.r,2)+' €</td></tr>'; }).join("")+'</table>'
-      : '<div class="empty">Noch keine Trades.</div>';
-  }
-
-  $("save").addEventListener("click", function(){ var v=$("kanal").value.trim(); if(!/^[A-Za-z0-9_-]{8,}$/.test(v)) return; KANAL=v; store(LS,v); $("setup").style.display="none"; fetchStatus(); startLive(); });
-  setInterval(function(){ $("clock").textContent = new Date().toLocaleTimeString("de-DE"); render(); }, 1000);
-  setInterval(function(){ if (!document.hidden && (!sseOk || Date.now()-lastStatusFetch > 15*60000)) fetchStatus(); }, 30000);
-  document.addEventListener("visibilitychange", function(){ if (!document.hidden) { fetchStatus(); fetchPrices(); } });
+  /* ---------- Start ---------- */
+  qsa("#tabs button").forEach(function(b){ b.insertAdjacentHTML("afterbegin", svg(TICON[b.getAttribute("data-tab")])); });
+  $("shX").innerHTML = svg("x"); $("hBalChev").innerHTML = chev();
+  $("suIco").setAttribute("style", grad(BOT.strat.c)); $("suIco").innerHTML = svg("wave");
+  if (!KANAL) $("setup").hidden = false;
+  showTab(tab);
+  setInterval(function(){ updateTimes(); var s = alive(); if (s !== lastAlive){ lastAlive = s; renderAll(); } else renderNav(); if (Object.keys(pend).length) checkPend(); }, 1000);
+  setInterval(function(){ if (!document.hidden && (!sseOk || Date.now() - lastStatusFetch > 15 * 60000)) fetchStatus(); }, 30000);
   setInterval(function(){ if (!document.hidden) fetchPrices(); }, 5000);
-  setInterval(function(){ if (!document.hidden && Date.now()-lastDaily > 10*60000) fetchDaily(); }, 30000);
-  fetchStatus(); fetchPrices(); fetchDaily(); startLive(); render();
+  setInterval(function(){ if (!document.hidden){ ["BTC-EUR", "ETH-EUR"].forEach(function(m){ if (!daily[m] || Date.now() - daily[m].t > 600000) fetchDaily(m); }); if (tab === "markt") loadSparks(); } }, 60000);
+  document.addEventListener("visibilitychange", function(){ if (!document.hidden){ fetchStatus(); fetchPrices(); renderAll(); } });
+  fetchStatus(); fetchPrices(); startLive(); loadNames(); fetchDaily("BTC-EUR"); fetchDaily("ETH-EUR");
 })();
 </script>
 </body>
