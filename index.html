@@ -134,6 +134,27 @@ body.sheet-open #shell{transform:translateY(calc(var(--st) + 10px)) scale(.93);b
 .sw.busy{opacity:.55}
 .sw[disabled]{opacity:.35}
 
+/* Risiko-Regler */
+.risk{padding:12px 16px 14px;position:relative}
+.risk .top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.risk .ti{font-size:17px}
+.risk .lv{font-family:var(--fr);font-size:17px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.risk .st{font-size:15px;line-height:20px;color:var(--label2);margin-top:2px}
+.risk input{-webkit-appearance:none;appearance:none;width:100%;height:28px;margin:12px 0 2px;background:transparent;cursor:pointer;touch-action:pan-y}
+.risk input:focus{outline:none}
+.risk input::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,#30D158,#FFD60A 48%,#FF9F0A 70%,#FF453A)}
+.risk input::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(90deg,#30D158,#FFD60A 48%,#FF9F0A 70%,#FF453A)}
+.risk input::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-11px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.25),0 1px 1px rgba(0,0,0,.16);transition:transform .2s var(--ease)}
+.risk input:active::-webkit-slider-thumb{transform:scale(1.12)}
+.risk input::-moz-range-thumb{width:28px;height:28px;border:0;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.25)}
+.risk input:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px rgba(10,132,255,.6)}
+.ticks{display:flex;justify-content:space-between;padding:0 11px;font-size:11px;color:var(--label3);font-variant-numeric:tabular-nums}
+.risk.busy input{opacity:.5;pointer-events:none}
+.risk .more{position:absolute;right:16px;top:12px}
+.lvtab .row.on{background:rgba(10,132,255,.16)}
+.lvtab .row .lvn{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex:none;font-family:var(--fr);font-weight:700;font-size:15px;color:#000}
+.trk2{font-size:12px;color:var(--label2);display:flex;justify-content:space-between;margin-top:4px}
+
 /* Segment-Auswahl */
 .seg{position:relative;display:flex;height:32px;padding:2px;border-radius:9px;background:var(--fill3)}
 .seg button{flex:1;position:relative;z-index:1;font-size:13px;font-weight:500;text-align:center;letter-spacing:-.006em}
@@ -514,7 +535,8 @@ body.sheet-open #backdrop{opacity:1;pointer-events:auto}
   function qsa(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
   var RM = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
   function num(x, d){ return Number(x).toLocaleString("de-DE", {minimumFractionDigits:d, maximumFractionDigits:d}); }
-  function eur(x, d){ return (x == null || isNaN(x)) ? "–" : num(x, d == null ? 2 : d) + " €"; }
+  function pz(x){ return x == null || isNaN(x) ? "–" : Number(x).toLocaleString("de-DE", {maximumFractionDigits:2}) + "\u00a0%"; }
+  function eur(x, d){ return (x == null || isNaN(x)) ? "–" : num(x, d == null ? 2 : d) + "\u00a0€"; }
   function pr(x){ if (x == null || isNaN(x)) return "–"; var a = Math.abs(x), d = a >= 1000 ? 2 : a >= 10 ? 3 : a >= 1 ? 4 : a >= 0.01 ? 5 : 7;
     return Number(x).toLocaleString("de-DE", {minimumFractionDigits:Math.min(2, d), maximumFractionDigits:d}); }
   function sgn(x, d){ if (x == null || isNaN(x)) return "–"; var s = num(Math.abs(x), d); if (!/[1-9]/.test(s)) return num(0, d); return (x > 0 ? "+" : "−") + s; }
@@ -568,7 +590,7 @@ body.sheet-open #backdrop{opacity:1;pointer-events:auto}
     eye:'<path d="M2.5 12s3.6-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.6 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
     doc:'<path d="M6.5 3.5h7.5l4 4v13h-11.5z"/><path d="M13.5 3.5V8h4.5"/><path d="M9.5 12.5h5.5M9.5 16h5.5"/>',
     spark:'<path d="M11 3.2l1.8 5 5 1.8-5 1.8-1.8 5-1.8-5-5-1.8 5-1.8z" fill="currentColor" stroke="none"/><path d="M18 13.6l.95 2.25 2.25.95-2.25.95L18 20l-.95-2.25-2.25-.95 2.25-.95z" fill="currentColor" stroke="none"/>',
-    trend:'<path d="M3.5 17l5.5-5.5 4 4 7.5-7.5"/><path d="M15.5 8h5v5"/>',
+    trend:'<path d="M3.5 17l5.5-5.5 4 4 7.5-7.5"/><path d="M15.5 8h5v5"/>', fall:'<path d="M3.5 7l5.5 5.5 4-4 7.5 7.5"/><path d="M15.5 16h5v-5"/>',
     trophy:'<path d="M8 4h8v5.5a4 4 0 0 1-8 0z"/><path d="M8 6H5.2c0 2.6 1.3 4 2.9 4.3M16 6h2.8c0 2.6-1.3 4-2.9 4.3"/><path d="M12 13.5V17M8.5 20.5h7M9.5 17h5"/>',
     rings:'<circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="4.6"/>',
     grid:'<rect x="4" y="4" width="6.6" height="6.6" rx="1.9"/><rect x="13.4" y="4" width="6.6" height="6.6" rx="1.9"/><rect x="4" y="13.4" width="6.6" height="6.6" rx="1.9"/><rect x="13.4" y="13.4" width="6.6" height="6.6" rx="1.9"/>',
@@ -648,6 +670,16 @@ body.sheet-open #backdrop{opacity:1;pointer-events:auto}
     if (/^echte Trades/i.test(r)) return "Die echten Trades liefen schlecht.";
     return r ? clean(r) : "Erfüllt die Regeln des Lern-Bots gerade nicht."; }
 
+  /* ---------- Risiko-Stufen (gleiche Werte wie im Bot) ---------- */
+  var STUFEN = {1:[0.5,3,1,"vorsichtig"], 2:[0.75,4,1,"vorsichtig"], 3:[1,5,2,"vorsichtig"], 4:[1.5,7,2,"ausgewogen"], 5:[2,10,3,"ausgewogen"],
+    6:[2.5,12,3,"ausgewogen"], 7:[3,14,4,"ausgewogen"], 8:[3.5,16,4,"laufen"], 9:[4,18,5,"laufen"], 10:[5,20,5,"laufen"]};
+  var STIL = {vorsichtig:{n:"Gewinne früh sichern", s:1.5, w:2}, ausgewogen:{n:"Gewinne sichern, Trend laufen lassen", s:2, w:3}, laufen:{n:"Gewinner lange laufen lassen", s:3, w:null}};
+  var LVCOL = ["#30D158","#5DD64A","#8FDB3C","#C2DF2E","#FFD60A","#FFC20A","#FFAA0A","#FF8F2A","#FF6B3D","#FF453A"];
+  function lvName(n){ return n <= 3 ? "vorsichtig" : n <= 7 ? "ausgewogen" : "riskant"; }
+  function lvText(n){ var v = STUFEN[n]; return "Höchstens " + pz(v[0]) + " Verlust pro Trade, " + pz(v[1]) + " am Tag, bis zu " + v[2] + (v[2] === 1 ? " Kauf" : " Käufe") + " gleichzeitig."; }
+  // Kontowert so, wie der Bot ihn für das Risiko rechnet
+  function kontoBot(){ var rk = (status && status.risk) || {}; return rk.v && rk.p ? rk.v * 100 / rk.p : (konto() || 0); }
+
   /* ---------- Zustand ---------- */
   var status = null, prices = {}, changes = {}, tick24 = {}, lastStatusFetch = 0, statusErr = "";
   var daily = {}, sparks = {}, sparkT = {}, names = {}, chartCache = {};
@@ -681,14 +713,16 @@ body.sheet-open #backdrop{opacity:1;pointer-events:auto}
     return '<span class="coin" style="' + grad(c) + (s.length > 4 ? ";font-size:10px" : "") + '">' + esc(s.slice(0, 5)) + "</span>"; }
   function msgBot(t){ t = String(t || "");
     if (/Lern-Bot/.test(t)) return "lern"; if (/^Nicht gekauft|ACHTUNG|fehlgeschlagen/.test(t)) return "risk";
-    if (/gekauft|Gekauft/.test(t)) return "haendler"; if (/Stop-Loss|Ziel erreicht|Zeit abgelaufen|Verkauf|Verkauft|Ausstieg|Trend vorbei/.test(t)) return "pos";
-    if (/Bericht/.test(t)) return "bericht"; if (/Signal/.test(t)) return "scan"; if (/Handel|Automatik/.test(t)) return "best"; return "melder"; }
+    if (/gekauft|Gekauft/.test(t)) return "haendler"; if (/Stop-Loss|Ziel erreicht|Zeit abgelaufen|Verkauf|Verkauft|Ausstieg|Trend vorbei|Gewinn gesichert|Gewinn mitgenommen/.test(t)) return "pos";
+    if (/Bericht/.test(t)) return "bericht"; if (/Signal/.test(t)) return "scan"; if (/Handel|Automatik|Risiko/.test(t)) return "best"; return "melder"; }
   function msgTone(t){ return /^(Nicht gekauft|Stop-Loss|ACHTUNG|Kauf fehlgeschlagen|Automatischer Kauf fehlgeschlagen|Befehl fehlgeschlagen|Verkauf fehlgeschlagen)/.test(t) ? "bad"
-    : /^(Ziel erreicht|Gekauft|Automatisch gekauft)/.test(t) ? "ok" : ""; }
+    : /^(Ziel erreicht|Gekauft|Automatisch gekauft|Gewinn gesichert|Gewinn mitgenommen)/.test(t) ? "ok" : ""; }
   function noteText(n){ n = String(n || "").replace(/^auto:\s*/, "");
     if (/^Stop-Loss/.test(n)) return "Stop-Loss ausgelöst"; if (/Not-Stop/.test(n)) return "Not-Stop ausgelöst"; if (/^Verkauf per App/.test(n)) return "Per App verkauft";
     if (/^Strategie-Ausstieg/.test(n)) return "Ausstieg nach Strategie"; if (/^Ziel/.test(n)) return "Ziel erreicht"; if (/^Zeit/.test(n)) return "Zeit abgelaufen";
-    if (/^Trend vorbei/.test(n)) return "Trend vorbei"; return clean(n) || "Verkauft"; }
+    if (/^Trend vorbei/.test(n)) return "Trend vorbei"; if (/^Gewinn gesichert/.test(n)) return "Gewinn gesichert"; if (/^Gewinn mitgenommen/.test(n)) return "Gewinn mitgenommen";
+    if (/^Abgesicherter Stop/.test(n)) return "Abgesicherter Stop-Loss"; if (/^Schwung/.test(n)) return "Schwung ließ nach";
+    return clean(n) || "Verkauft"; }
 
   /* ---------- Listen-Bausteine ---------- */
   function li(t, s, v, open, lead){
@@ -762,12 +796,13 @@ body.sheet-open #backdrop{opacity:1;pointer-events:auto}
 
     var cH = S ? S.aktiv : false, cA = S ? S.auto : false;
     if (pend.handel) cH = pend.handel.want; if (pend.auto) cA = pend.auto.want;
-    setHTML($("hCtl"),
+    if (!lvDrag) setHTML($("hCtl"),
       swRow("handel", "Handel", cH, pend.handel ? "Wird übertragen …" : cH ? "Der Bot darf kaufen und verkaufen" : "Aus: Der Bot meldet nur noch", !!pend.handel) +
-      swRow("auto", "Automatik", cA, pend.auto ? "Wird übertragen …" : cA ? "Kauft freigegebene Strategien selbst" : "Kauft nur nach deinem OK", !!pend.auto));
+      swRow("auto", "Automatik", cA, pend.auto ? "Wird übertragen …" : cA ? "Kauft freigegebene Strategien selbst" : "Kauft nur nach deinem OK", !!pend.auto) +
+      riskRow());
     var rk = (S && S.risk) || null;
     setHTML($("hCtlFoot"), !ANTWORT ? "Damit die Schalter funktionieren, öffne einmal den Link aus dem Chat." :
-      rk ? "Pro Trade höchstens " + num(rk.p, 0) + " % Verlust (" + eur(rk.v) + "), am Tag höchstens " + eur(rk.t) + ". Offene Käufe behalten immer ihren Stop-Loss." : "");
+      rk ? "Pro Trade höchstens " + pz(rk.p) + " Verlust (" + eur(rk.v) + "), am Tag höchstens " + eur(rk.t) + ". Offene Käufe behalten immer ihren Stop-Loss." : "");
 
     var M = ((S && S.msg) || []).slice().sort(function(a, b){ return b.t - a.t; }).slice(0, 3);
     setHTML($("hMsg"), M.length ? M.map(notif).join("") : '<div class="card empty" style="padding:16px">Hier erscheint, was der Bot kauft, verkauft oder lernt.</div>');
@@ -779,19 +814,34 @@ body.sheet-open #backdrop{opacity:1;pointer-events:auto}
       '</span><div class="main"><div class="ti">' + esc(title) + "</div>" + (last ? '<div class="st">' + esc(bname(last.a)) + (last.b ? " an " + esc(bname(last.b)) : "") + ': „' + esc(clean(last.x)) + '“</div>' : "") + "</div>" + chev() + "</div></div>");
   }
   function listNames(arr){ var n = arr.map(function(b){ return b.n; }); if (n.length <= 2) return n.join(" und "); return n[0] + ", " + n[1] + " und " + (n.length - 2) + " weitere"; }
+  function curLevel(){ return pend.risiko ? pend.risiko.want : (status && status.rs) || 5; }
+  function riskRow(){
+    var n = curLevel(), busy = !!pend.risiko;
+    return '<div class="row risk' + (busy ? " busy" : "") + '" style="display:block"><div class="top"><span class="ti">Risiko</span><span class="lv" id="lvT" style="color:' + LVCOL[n - 1] + '">Stufe ' + n + ", " + lvName(n) + "</span></div>" +
+      '<input type="range" min="1" max="10" step="1" value="' + n + '" id="lvR" aria-label="Risiko-Stufe von 1 bis 10"' + (ANTWORT && status ? "" : " disabled") + ">" +
+      '<div class="ticks"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span></div>' +
+      '<div class="st" id="lvS">' + (busy ? "Wird übertragen …" : lvText(n)) + '</div><button class="lnk" data-open="risiko" style="font-size:15px;margin-top:6px">Was ändert sich?</button></div>'; }
   function swRow(k, t, on, sub, busy){
     return '<div class="row"><div class="main"><div class="ti">' + t + '</div><div class="st">' + sub + '</div></div><button class="sw' + (on ? " on" : "") + (busy ? " busy" : "") +
       '" role="switch" aria-checked="' + (on ? "true" : "false") + '" aria-label="' + t + '" data-sw="' + k + '"' + (ANTWORT && status ? "" : " disabled") + "></button></div>"; }
+  function posRegel(p){ var st0 = p.st0 || p.st, R = p.e - st0; if (!(R > 0)) return "";
+    var pk = p.hoch ? (p.hoch - p.e) / R : 0, live = prices[p.m], cur = live ? (live - p.e) / R : 0;
+    if (p.art === "strat"){ var S = STIL[(status && status.stil) || "ausgewogen"];
+      return "Jetzt " + sgn(cur, 1) + " R. Ab +" + num(S.s, 1) + " R zieht der Bot den Stop-Loss auf den Kaufkurs" + (S.w ? ", ab +" + num(S.w, 0) + " R verkauft er, sobald der Schwung nachlässt." : "."); }
+    if (p.art === "trend") return "";
+    return "Jetzt " + sgn(cur, 1) + " R. Ab +0,75 R zieht der Bot den Stop-Loss auf den Kaufkurs, ab +1 R zieht er ihn nach."; }
   function posCard(p, s){
     var live = prices[p.m], val = posVal(p), pl = val != null ? val - p.k : null, plp = pl != null ? pl / p.k * 100 : null;
     var lo = p.st, hi = p.z || Math.max(p.e + 2 * (p.e - p.st), (live || p.e) * 1.02), span = hi - lo || 1;
     var ep = Math.max(0, Math.min(100, (p.e - lo) / span * 100)), cp = live ? Math.max(0, Math.min(100, (live - lo) / span * 100)) : ep;
     var fb = '<span class="fb" style="left:' + Math.min(ep, cp).toFixed(1) + "%;width:" + Math.abs(cp - ep).toFixed(1) + "%;background:" + (cp >= ep ? "var(--green)" : "var(--red)") + '"></span>';
     return '<div class="card la tap" role="button" tabindex="0" data-open="coin:' + esc(p.m) + '">' +
-      '<div class="lah">' + coinBadge(p.m) + '<div class="lat"><b>' + esc(sym(p.m)) + "</b><span>" + esc(p.sn || (p.art === "trend" ? "Trend" : "Schneller Trade")) + "</span></div>" +
+      '<div class="lah">' + coinBadge(p.m) + '<div class="lat"><b>' + esc(sym(p.m)) + (p.gs ? ' <span class="cap g" style="vertical-align:2px">Gesichert</span>' : "") + "</b><span>" + esc(p.sn || (p.art === "trend" ? "Trend" : "Schneller Trade")) + "</span></div>" +
       '<div class="lar"><b class="' + cls(pl) + '">' + (pl == null ? "–" : sgn(pl, 2) + " €") + '</b><span class="' + cls(pl) + '">' + pct(plp, 1) + "</span></div></div>" +
       '<div class="track">' + fb + '<i class="en" style="left:' + ep.toFixed(1) + '%"></i><i class="mk" style="left:' + cp.toFixed(1) + '%"></i></div>' +
-      '<div class="trl"><span>Stop-Loss ' + pr(lo) + "</span><span>" + (p.z ? "Ziel " + pr(hi) : "Verkauf nach Regel") + "</span></div>" +
+      '<div class="trl"><span>' + (p.gs ? "Stop-Loss (gesichert) " : "Stop-Loss ") + pr(lo) + "</span><span>" + (p.z ? "Ziel " + pr(hi) : "Verkauf nach Regel") + "</span></div>" +
+      (p.gs ? '<div class="lam" style="color:var(--green)">Gewinn gesichert: Der Stop-Loss liegt über dem Kaufkurs. Dieser Trade kann nicht mehr ins Minus gehen.</div>'
+        : '<div class="lam">' + posRegel(p) + "</div>") +
       '<div class="lam">Gekauft ' + dayWord(p.seit) + " um " + hm(p.seit) + " Uhr für " + eur(p.k) + (val != null ? ", jetzt wert " + eur(val) : "") + "</div>" +
       (ANTWORT ? '<button class="btn red" data-sell="' + p.seit + '" data-m="' + esc(p.m) + '"' + (s !== "live" ? " disabled" : "") + ">Jetzt verkaufen</button>" : "") + "</div>"; }
 
@@ -845,6 +895,7 @@ body.sheet-open #backdrop{opacity:1;pointer-events:auto}
   function replayFlight(){ var F = sortedFeed().filter(function(f){ return f.b; }); if (F.length && tab === "bots") queueFlights([F[F.length - 1]]); }
 
   /* ---------- Strategien ---------- */
+  function btcAb(){ var T = status && status.strat; return T && T.btc && T.btc.auf === false; }
   function renderStrat(){
     var S = status || {}, T = S.strat, L = S.lern, rk = S.risk || {};
     setHTML($("stLead"), T && T.stand ? "Der Lern-Bot testet jede Nacht alle Strategien mit den " + T.nm + " umsatzstärksten Coins und gibt nur die frei, die nach Gebühren verlässlich Gewinn bringen. Letzter Test " +
@@ -852,13 +903,16 @@ body.sheet-open #backdrop{opacity:1;pointer-events:auto}
     if (!T || !T.s){ setHTML($("stFree"), empty(status ? "Das Strategie-Labor rechnet noch." : "Warte auf den Bot …")); setHTML($("stBlocked"), ""); }
     else {
       var free = (T.rang || []).filter(function(k){ return T.s[k]; }), blocked = Object.keys(T.s).filter(function(k){ return free.indexOf(k) < 0; });
-      setHTML($("stFree"), free.length ? list(free.map(function(k, i){ var v = T.s[k];
-        return li(esc(v[0]), "Ø " + sgn(v[3], 2) + " R je Trade, " + v[2] + " Test-Trades", rk.v ? '<span class="' + cls(v[3]) + '">≈ ' + sgn(v[3] * rk.v, 2) + " €</span>" : "", "strat:" + k, medal(i)); }))
-        : empty("Gerade ist keine Strategie freigegeben. Der Lern-Bot gibt eine frei, sobald sie im Test verlässlich Gewinn bringt."));
+      setHTML($("stFree"), (btcAb() ? '<div class="banner warn" style="margin-bottom:12px"><span class="bi">' + svg("fall") + '</span><div class="btx"><b>Bitcoin fällt</b><span>' +
+          num(Math.abs(T.btc.a), 1) + " % unter dem 50-Tage-Schnitt. " + (T.pz ? T.pz + (T.pz === 1 ? " Strategie pausiert" : " Strategien pausieren") + ", weil sie im Test bei fallendem Bitcoin nichts verdient haben." : "Die freien Strategien haben auch bei fallendem Bitcoin verdient.") +
+          "</span></div></div>" : "") + (free.length ? list(free.map(function(k, i){ var v = T.s[k], pause = btcAb() && v.length > 10 && !v[10];
+        return li(esc(v[0]), (pause ? "Pausiert, solange Bitcoin fällt" : "Ø " + sgn(v[3], 2) + " R je Trade, " + v[2] + " Test-Trades"),
+          pause ? '<span class="cap n">Pause</span>' : rk.v ? '<span class="' + cls(v[3]) + '">≈ ' + sgn(v[3] * rk.v, 2) + " €</span>" : "", "strat:" + k, medal(i)); })) : "")
+        + (free.length ? "" : empty("Gerade ist keine Strategie freigegeben. Der Lern-Bot gibt eine frei, sobald sie im Test verlässlich Gewinn bringt.")));
       setHTML($("stBlocked"), blocked.length ? list(blocked.map(function(k){ var v = T.s[k];
         return li(esc(v[0]), esc(reasonText(v[7])), "", "strat:" + k, lockMedal()); })) : empty("Keine. Alle Strategien sind freigegeben."));
     }
-    setHTML($("stFreeFoot"), rk.v ? "1 R ist der Betrag, den ein Trade höchstens kosten darf. Bei dir sind das gerade " + eur(rk.v) + " (" + num(rk.p, 0) + " % vom Konto). Rechts steht, was im Test pro Trade übrig blieb. Die Reihenfolge zählt auch, wie verlässlich der Gewinn war." : "");
+    setHTML($("stFreeFoot"), rk.v ? "1 R ist der Betrag, den ein Trade höchstens kosten darf. Bei dir sind das gerade " + eur(rk.v) + " (" + pz(rk.p) + " vom Konto). Rechts steht, was im Test pro Trade übrig blieb. Die Reihenfolge zählt auch, wie verlässlich der Gewinn war." : "");
     if (L && L.s){
       setHTML($("stFast"), list(Object.keys(L.s).map(function(k){ var v = L.s[k], on = v[0] !== "gesperrt";
         return li(esc(SETUPS[k] || k), (v[1] ? "Ø " + pct(v[2], 2) + " je Trade aus " + v[1] + " Signalen" : "Noch keine Signale ausgewertet"), on ? '<span class="cap g">Aktiv</span>' : '<span class="cap r">Gesperrt</span>', "setup:" + k,
@@ -956,6 +1010,21 @@ body.sheet-open #backdrop{opacity:1;pointer-events:auto}
     return h; }
   function ringIcon(c, track, p){ var C = 2 * Math.PI * 11; return '<svg viewBox="0 0 30 30" width="30" height="30" aria-hidden="true"><circle cx="15" cy="15" r="11" fill="none" stroke="' + track + '" stroke-width="5"/>' +
     '<circle cx="15" cy="15" r="11" fill="none" stroke="' + c + '" stroke-width="5" stroke-linecap="round" stroke-dasharray="' + C.toFixed(2) + '" stroke-dashoffset="' + (C * (1 - Math.max(0, Math.min(1, p)))).toFixed(2) + '" transform="rotate(-90 15 15)"/></svg>'; }
+  function shRisiko(){
+    var n = (status && status.rs) || 5, k = kontoBot(), btc = status && status.strat && status.strat.btc;
+    var rows = Object.keys(STUFEN).map(function(x){ x = +x; var v = STUFEN[x];
+      return '<div class="row' + (x === n ? " on" : "") + '"><span class="lvn" style="background:' + LVCOL[x - 1] + '">' + x + '</span><div class="main"><div class="ti">' +
+        (x === n ? "<b>" + cap1(lvName(x)) + ", deine Stufe</b>" : cap1(lvName(x))) + '</div><div class="st">' + pz(v[0]) + " pro Trade (≈ " + eur(k * v[0] / 100) + "), " + pz(v[1]) + " am Tag, " +
+        v[2] + (v[2] === 1 ? " Kauf" : " Käufe") + " gleichzeitig\n" + STIL[v[3]].n + (x >= 8 ? ", kauft auch bei fallendem Bitcoin" : "") + "</div></div></div>"; });
+    return '<div class="sx"><span class="lvn" style="display:inline-grid;place-items:center;width:84px;height:84px;border-radius:50%;font-family:var(--fr);font-size:40px;font-weight:700;color:#000;background:' + LVCOL[n - 1] + '">' + n + "</span><h2>Risiko-Stufe " + n + "</h2><p>" + lvText(n) + "</p>" + (pend.risiko ? '<span class="cap b">Wird auf Stufe ' + pend.risiko.want + " gestellt …</span>" : "") + "</div>" +
+      blk("So wirkt der Regler", '<p class="txt">Je höher die Stufe, desto mehr setzt der Bot pro Trade ein und desto mehr Käufe laufen gleichzeitig. Gewinne und Verluste werden größer. Die Strategien bleiben dieselben: Auch auf Stufe 10 kauft der Bot nur Signale von Strategien, die im Test nach Gebühren verdient haben.</p>') +
+      blk("Alle Stufen", '<div class="list lvtab">' + rows.join("") + "</div>") +
+      blk("Gewinne sichern", '<p class="txt">Sobald ein Trade weit genug im Plus ist, zieht der Bot den Stop-Loss bei Bitvavo auf den Kaufkurs plus Gebühren. Ab dann kann der Trade nicht mehr ins Minus gehen, auch wenn dein PC aus ist. Lässt danach der Schwung nach, verkauft er mit Gewinn. Wie früh das passiert, hängt von der Stufe ab.</p>' +
+        list([li("Vorsichtig (1 bis 3)", "absichern ab +1,5 R, verkaufen wenn der Schwung nachlässt ab +2 R"), li("Ausgewogen (4 bis 7)", "absichern ab +2 R, Schwung-Ende ab +3 R"), li("Riskant (8 bis 10)", "absichern ab +3 R, sonst laufen lassen"),
+          li("Schnelle 15-Minuten-Trades", "absichern ab +0,75 R, ab +1 R nachziehen")]) +
+        '<div class="foot">1 R ist der Betrag, den ein Trade höchstens kosten darf. Früher sichern heißt: weniger Trades enden im Minus, dafür werden die ganz großen Gewinner seltener mitgenommen. Im Test über 3 Jahre kostete „ausgewogen“ nur etwa 7 % des Gewinns.</div>') +
+      (btc ? blk("Fallender Markt", '<p class="txt">' + (btc.auf ? "Bitcoin liegt gerade über seinem 50-Tage-Schnitt. Alle freigegebenen Strategien dürfen kaufen." :
+        "Bitcoin liegt gerade " + num(Math.abs(btc.a), 1) + " % unter seinem 50-Tage-Schnitt. Bis Stufe 7 kaufen nur Strategien, die im Test auch bei fallendem Bitcoin verdient haben. Ab Stufe 8 kaufen auch die anderen, das ist weniger sicher.") + "</p>") : ""); }
   function shHeute(){
     var R = ringVals(), S = status || {}, Z = S.ziel || {};
     function part(title, val, color, track, p, text){ return '<div class="card" style="margin-top:12px"><div class="lah">' + ringIcon(color, track, p) + '<div class="lat"><b>' + title +
@@ -978,7 +1047,7 @@ body.sheet-open #backdrop{opacity:1;pointer-events:auto}
       blk("Aufteilung", list(rows)) +
       blk("Ergebnis", list([li("Heute", (j.n_heute || 0) + " Trades", '<span class="' + cls(j.heute) + '">' + sgn(j.heute || 0, 2) + " €</span>"),
         li("Gesamt", (j.n || 0) + " Trades seit dem Start", '<span class="' + cls(j.gesamt) + '">' + sgn(j.gesamt || 0, 2) + " €</span>")])) +
-      blk("Grenzen", list([li("Verlust pro Trade", "höchstens " + num(rk.p || 2, 0) + " % vom Konto", eur(rk.v)), li("Verlust pro Tag", "danach kauft der Bot heute nichts mehr", eur(rk.t)),
+      blk("Grenzen", list([li("Risiko-Stufe", lvText((S.rs || 5)), (S.rs || 5) + " von 10", "risiko"), li("Verlust pro Trade", "höchstens " + pz(rk.p || 2) + " vom Konto", eur(rk.v)), li("Verlust pro Tag", "danach kauft der Bot heute nichts mehr", eur(rk.t)),
         li("Tagesziel", "wird angestrebt, nicht erzwungen", S.ziel ? eur(S.ziel.soll_eur) : "–")]) +
         '<div class="foot">Die Grenzen wachsen mit deinem Konto. Ein- und Auszahlen geht nur in der Bitvavo-App.</div>'); }
   function botPanel(k){
@@ -993,7 +1062,7 @@ body.sheet-open #backdrop{opacity:1;pointer-events:auto}
       case "sim": return (sig.length ? list(sig.slice(0, 4).map(function(s){ return li("<b>" + esc(sym(s.m)) + "</b>", esc(setupName(s.s)), "Ziel " + s.sz + " %, Stop " + s.ss + " %"); })) : empty("Noch nichts durchgespielt.")) +
         '<div class="foot">Wie oft zuerst Ziel oder Stop-Loss erreicht wurde. Die Zeitmaschine trifft in Wirklichkeit ' + Math.round((L.f || 1) * 100) + " % so oft wie vorhergesagt, der Lern-Bot rechnet das ein.</div>";
       case "size": var free = S.eur || 0, v = rk.v || 0;
-        return list([li("Höchstverlust pro Trade", num(rk.p || 2, 0) + " % vom Konto", eur(v)), li("Freies Guthaben", "", eur(free))].concat([3, 5, 10].map(function(p){
+        return list([li("Höchstverlust pro Trade", pz(rk.p || 2) + " vom Konto", eur(v)), li("Freies Guthaben", "", eur(free))].concat([3, 5, 10].map(function(p){
           var amt = Math.min(free * 0.995, v / (p / 100 + 0.006)); return li("Stop-Loss " + p + " % unter Kauf", "", amt >= 5.5 ? "Kauf für " + eur(amt) : "unter 5,50 €"); }))) +
           '<div class="foot">Je weiter der Stop-Loss weg ist, desto kleiner der Kauf. So bleibt der mögliche Verlust immer gleich.</div>';
       case "risk": return list([li("Verlust heute", "Tageslimit " + eur(rk.t), eur(lostToday()))].concat(sig.slice(0, 4).map(sigLi)));
@@ -1045,7 +1114,10 @@ body.sheet-open #backdrop{opacity:1;pointer-events:auto}
         statBox("Ø je Trade", sgn(v[3], 2) + " R", rk.v ? "≈ " + sgn(v[3] * rk.v, 2) + " € bei dir" : "", cls(v[3])) +
         statBox("Treffer", Math.round(v[4] * 100) + " %", "der Trades im Plus") + statBox("Letzte 180 Tage", sgn(v[5], 2) + " R", "Ø je Trade", cls(v[5])) + "</div>" +
         '<div class="card" style="margin-top:10px"><div class="cl">So sehen 10 Trades aus</div><div class="dots">' + dots + '</div><p class="txt" style="margin-top:12px;font-size:15px;line-height:21px">' + expl + "</p></div>") +
-      blk("So handelt sie", list([li("Kauf", esc(I.e || "–")), li("Verkauf", esc(I.a || "–")), li("Stop-Loss", num(v[6], 1) + "-fache Tagesschwankung (ATR) unter dem Kaufkurs"),
+      (v.length > 9 ? blk("Bei fallendem Bitcoin", list([li("Ergebnis im Test", "wenn Bitcoin unter seinem 50-Tage-Schnitt lag", '<span class="' + cls(v[9]) + '">' + sgn(v[9], 2) + " R</span>"),
+        li("Darf dann kaufen", v[10] ? "hat auch im fallenden Markt verdient" : "pausiert, bis Bitcoin wieder steigt", v[10] ? "Ja" : "Nein")]) +
+        '<div class="foot">Gilt bis Risiko-Stufe 7. Ab Stufe 8 reicht ein kleines Plus im Test.</div>') : "") +
+      blk("So handelt sie", list([li("Kauf", esc(I.e || "–")), li("Verkauf", esc(I.a || "–") + (frei ? "\nDazu sichert der Bot Gewinne ab: siehe Risiko." : "")), li("Stop-Loss", num(v[6], 1) + "-fache Schwankung (ATR) unter dem Kaufkurs"),
         li("Echte Trades", "", num(v[8] || 0, 0))]) + (I.i ? '<div class="foot">' + esc(I.i) + "</div>" : "")) +
       '<div class="foot" style="padding-top:18px">1 R ist der Betrag, den ein Trade höchstens kosten darf' + (rk.v ? ", bei dir gerade " + eur(rk.v) : "") + "." + "</div>"; }
   function shSetup(k){
@@ -1117,6 +1189,7 @@ body.sheet-open #backdrop{opacity:1;pointer-events:auto}
   var SHEETS = {
     status:{t:function(){ return "Bot-Status"; }, u:function(){ setHTML($("dyn"), shStatus()); }},
     heute:{t:function(){ return "Heute"; }, u:function(){ setHTML($("dyn"), shHeute()); }},
+    risiko:{t:function(){ return "Risiko"; }, u:function(){ setHTML($("dyn"), shRisiko()); }},
     konto:{t:function(){ return "Guthaben"; }, u:function(){ setHTML($("dyn"), shKonto()); }},
     bot:{t:function(k){ return bname(k); }, u:function(k){ setHTML($("dyn"), shBot(k)); }},
     strat:{t:function(k){ var v = stratRow(k); return v ? v[0] : "Strategie"; }, u:function(k){ setHTML($("dyn"), shStrat(k)); }},
@@ -1168,7 +1241,7 @@ body.sheet-open #backdrop{opacity:1;pointer-events:auto}
   function toggleSw(k){
     if (!status || pend[k]) return;
     var cur = k === "handel" ? status.aktiv : status.auto, want = !cur, rk = status.risk || {};
-    var A = k === "handel" ? (want ? {t:"Handel einschalten?", m:"Der Bot darf wieder kaufen und verkaufen, mit höchstens " + num(rk.p || 2, 0) + " % Verlust pro Trade.", ok:"Einschalten", cmd:"AN", done:"Handel ist an"}
+    var A = k === "handel" ? (want ? {t:"Handel einschalten?", m:"Der Bot darf wieder kaufen und verkaufen, mit höchstens " + pz(rk.p || 2) + " Verlust pro Trade.", ok:"Einschalten", cmd:"AN", done:"Handel ist an"}
         : {t:"Handel ausschalten?", m:"Der Bot kauft dann nichts mehr. Offene Käufe behalten ihren Stop-Loss bei Bitvavo.", ok:"Ausschalten", cmd:"AUS", d:1, done:"Handel ist aus"})
       : (want ? {t:"Automatik einschalten?", m:"Der Bot kauft Signale freigegebener Strategien selbst, ohne dich vorher zu fragen.", ok:"Einschalten", cmd:"AUTO-AN", done:"Automatik ist an"}
         : {t:"Automatik ausschalten?", m:"Der Bot fragt dich dann vor jedem Kauf.", ok:"Ausschalten", cmd:"AUTO-AUS", d:1, done:"Automatik ist aus"});
@@ -1176,8 +1249,8 @@ body.sheet-open #backdrop{opacity:1;pointer-events:auto}
     alertBox({t:A.t, m:A.m, b:[{t:"Abbrechen"}, {t:A.ok, s:A.d ? "destr" : "pref", f:function(){
       send(A.cmd, function(){ pend[k] = {want:want, until:Date.now() + 300000, done:A.done}; renderHome();
         island({t:(k === "handel" ? "Handel" : "Automatik") + " wird " + (want ? "eingeschaltet" : "ausgeschaltet"), m:"Der Bot übernimmt es in wenigen Sekunden.", icon:"check", tone:"ok"}); }); }}]}); }
-  function checkPend(){ ["handel", "auto"].forEach(function(k){ var p = pend[k]; if (!p || !status) return;
-    var cur = k === "handel" ? status.aktiv : status.auto;
+  function checkPend(){ ["handel", "auto", "risiko"].forEach(function(k){ var p = pend[k]; if (!p || !status) return;
+    var cur = k === "handel" ? status.aktiv : k === "auto" ? status.auto : status.rs;
     if (cur === p.want){ delete pend[k]; island({t:p.done, m:"Der Bot hat es übernommen.", icon:"check", tone:"ok"}); renderHome(); }
     else if (Date.now() > p.until){ delete pend[k]; island({t:"Keine Antwort vom Bot", m:"Der Befehl wurde noch nicht ausgeführt. Ist der PC an?", icon:"warn", tone:"bad"}); renderHome(); } }); }
   function confirmBuy(x){ var m = x.getAttribute("data-m"), e = +x.getAttribute("data-eur"), c = x.getAttribute("data-buy");
@@ -1186,6 +1259,22 @@ body.sheet-open #backdrop{opacity:1;pointer-events:auto}
   function confirmSell(x){ var m = x.getAttribute("data-m"), seit = x.getAttribute("data-sell"), p = ((status && status.pos) || []).filter(function(q){ return String(q.seit) === seit; })[0], v = p ? posVal(p) : null;
     alertBox({t:sym(m) + " jetzt verkaufen?", m:"Der Bot verkauft die ganze Position zum aktuellen Kurs" + (v ? " (etwa " + eur(v) + ")" : "") + " und löscht den Stop-Loss.", b:[{t:"Abbrechen"}, {t:"Verkaufen", s:"destr", f:function(){
       send("VERKAUF-" + seit, function(){ island({t:"Verkauf wird ausgeführt", m:sym(m) + " wird verkauft.", icon:"haendler", tone:"ok"}); }); }}]}); }
+
+  // Risiko-Regler: Vorschau beim Ziehen, nach dem Loslassen bestätigen
+  var lvDrag = false;
+  document.addEventListener("pointerdown", function(e){ if (e.target.id === "lvR") lvDrag = true; });
+  document.addEventListener("pointerup", function(){ lvDrag = false; });
+  document.addEventListener("pointercancel", function(){ lvDrag = false; });
+  document.addEventListener("input", function(e){ if (e.target.id !== "lvR") return; var n = +e.target.value;
+    var t = $("lvT"); t.textContent = "Stufe " + n + ", " + lvName(n); t.style.color = LVCOL[n - 1]; setText($("lvS"), lvText(n)); haptic(); });
+  document.addEventListener("change", function(e){ if (e.target.id !== "lvR") return; lvDrag = false; var n = +e.target.value, cur = (status && status.rs) || 5;
+    if (n === cur) return;
+    var v = STUFEN[n], st = STIL[v[3]], k = kontoBot();
+    alertBox({t:"Risiko auf Stufe " + n + " stellen?", m:lvText(n) + " Das sind bei deinem Konto etwa " + eur(k * v[0] / 100) + " pro Trade. Verkauf: " + st.n + "." +
+      (n >= 8 ? " Der Bot kauft dann auch, wenn Bitcoin fällt." : n > cur ? "" : " Der Bot handelt dann vorsichtiger und seltener."),
+      b:[{t:"Abbrechen", f:function(){ $("hCtl")._h = null; renderHome(); }}, {t:"Stufe " + n, s:n >= 8 ? "destr" : "pref", f:function(){
+        send("RISIKO-" + n, function(){ pend.risiko = {want:n, until:Date.now() + 300000, done:"Risiko steht auf Stufe " + n}; $("hCtl")._h = null; renderHome();
+          island({t:"Risiko wird auf Stufe " + n + " gestellt", m:"Der Bot übernimmt es in wenigen Sekunden.", icon:"check", tone:"ok"}); }); }}]}); });
 
   /* ---------- Tabs ---------- */
   var TITLES = {home:"Übersicht", bots:"Bots", strat:"Strategien", markt:"Markt", verlauf:"Verlauf"}, TICON = {home:"rings", bots:"grid", strat:"trophy", markt:"chart", verlauf:"clock"};
