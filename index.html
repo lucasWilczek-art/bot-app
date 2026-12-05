@@ -1015,16 +1015,17 @@ body.sheet-open #backdrop{opacity:1;pointer-events:auto}
     var rows = Object.keys(STUFEN).map(function(x){ x = +x; var v = STUFEN[x];
       return '<div class="row' + (x === n ? " on" : "") + '"><span class="lvn" style="background:' + LVCOL[x - 1] + '">' + x + '</span><div class="main"><div class="ti">' +
         (x === n ? "<b>" + cap1(lvName(x)) + ", deine Stufe</b>" : cap1(lvName(x))) + '</div><div class="st">' + pz(v[0]) + " pro Trade (≈ " + eur(k * v[0] / 100) + "), " + pz(v[1]) + " am Tag, " +
-        v[2] + (v[2] === 1 ? " Kauf" : " Käufe") + " gleichzeitig\n" + STIL[v[3]].n + (x >= 8 ? ", kauft auch bei fallendem Bitcoin" : "") + "</div></div></div>"; });
+        v[2] + (v[2] === 1 ? " Kauf" : " Käufe") + " gleichzeitig\n" + STIL[v[3]].n + (x <= 2 ? ", nur die 2 besten Strategien" : x === 3 ? ", nur die 3 besten Strategien" : "") +
+        (x <= 3 ? ", keine schnellen 15-Minuten-Trades" : "") + (x >= 8 ? ", lockerer bei fallendem Bitcoin" : "") + "</div></div></div>"; });
     return '<div class="sx"><span class="lvn" style="display:inline-grid;place-items:center;width:84px;height:84px;border-radius:50%;font-family:var(--fr);font-size:40px;font-weight:700;color:#000;background:' + LVCOL[n - 1] + '">' + n + "</span><h2>Risiko-Stufe " + n + "</h2><p>" + lvText(n) + "</p>" + (pend.risiko ? '<span class="cap b">Wird auf Stufe ' + pend.risiko.want + " gestellt …</span>" : "") + "</div>" +
-      blk("So wirkt der Regler", '<p class="txt">Je höher die Stufe, desto mehr setzt der Bot pro Trade ein und desto mehr Käufe laufen gleichzeitig. Gewinne und Verluste werden größer. Die Strategien bleiben dieselben: Auch auf Stufe 10 kauft der Bot nur Signale von Strategien, die im Test nach Gebühren verdient haben.</p>') +
+      blk("So wirkt der Regler", '<p class="txt">Je höher die Stufe, desto mehr setzt der Bot pro Trade ein und desto mehr Käufe laufen gleichzeitig. Gewinne und Verluste werden größer. Auch auf Stufe 10 kauft der Bot nur Signale von Strategien, die im Test nach Gebühren verdient haben. Auf den unteren Stufen nimmt er nur die besten davon.</p>') +
       blk("Alle Stufen", '<div class="list lvtab">' + rows.join("") + "</div>") +
       blk("Gewinne sichern", '<p class="txt">Sobald ein Trade weit genug im Plus ist, zieht der Bot den Stop-Loss bei Bitvavo auf den Kaufkurs plus Gebühren. Ab dann kann der Trade nicht mehr ins Minus gehen, auch wenn dein PC aus ist. Lässt danach der Schwung nach, verkauft er mit Gewinn. Wie früh das passiert, hängt von der Stufe ab.</p>' +
         list([li("Vorsichtig (1 bis 3)", "absichern ab +1,5 R, verkaufen wenn der Schwung nachlässt ab +2 R"), li("Ausgewogen (4 bis 7)", "absichern ab +2 R, Schwung-Ende ab +3 R"), li("Riskant (8 bis 10)", "absichern ab +3 R, sonst laufen lassen"),
           li("Schnelle 15-Minuten-Trades", "absichern ab +0,75 R, ab +1 R nachziehen")]) +
         '<div class="foot">1 R ist der Betrag, den ein Trade höchstens kosten darf. Früher sichern heißt: weniger Trades enden im Minus, dafür werden die ganz großen Gewinner seltener mitgenommen. Im Test über 3 Jahre kostete „ausgewogen“ nur etwa 7 % des Gewinns.</div>') +
       (btc ? blk("Fallender Markt", '<p class="txt">' + (btc.auf ? "Bitcoin liegt gerade über seinem 50-Tage-Schnitt. Alle freigegebenen Strategien dürfen kaufen." :
-        "Bitcoin liegt gerade " + num(Math.abs(btc.a), 1) + " % unter seinem 50-Tage-Schnitt. Bis Stufe 7 kaufen nur Strategien, die im Test auch bei fallendem Bitcoin verdient haben. Ab Stufe 8 kaufen auch die anderen, das ist weniger sicher.") + "</p>") : ""); }
+        "Bitcoin liegt gerade " + pz(Math.abs(btc.a).toFixed(1)) + " unter seinem 50-Tage-Schnitt. Bis Stufe 7 kaufen nur Strategien, die im Test auch bei fallendem Bitcoin klar verdient haben. Ab Stufe 8 reicht ein kleines Plus im Test, das ist weniger sicher.") + "</p>") : ""); }
   function shHeute(){
     var R = ringVals(), S = status || {}, Z = S.ziel || {};
     function part(title, val, color, track, p, text){ return '<div class="card" style="margin-top:12px"><div class="lah">' + ringIcon(color, track, p) + '<div class="lat"><b>' + title +
@@ -1271,7 +1272,7 @@ body.sheet-open #backdrop{opacity:1;pointer-events:auto}
     if (n === cur) return;
     var v = STUFEN[n], st = STIL[v[3]], k = kontoBot();
     alertBox({t:"Risiko auf Stufe " + n + " stellen?", m:lvText(n) + " Das sind bei deinem Konto etwa " + eur(k * v[0] / 100) + " pro Trade. Verkauf: " + st.n + "." +
-      (n >= 8 ? " Der Bot kauft dann auch, wenn Bitcoin fällt." : n > cur ? "" : " Der Bot handelt dann vorsichtiger und seltener."),
+      (n >= 8 ? " Fällt Bitcoin, reicht dann ein kleines Plus im Test, das ist weniger sicher." : n > cur ? "" : " Der Bot handelt dann vorsichtiger und seltener."),
       b:[{t:"Abbrechen", f:function(){ $("hCtl")._h = null; renderHome(); }}, {t:"Stufe " + n, s:n >= 8 ? "destr" : "pref", f:function(){
         send("RISIKO-" + n, function(){ pend.risiko = {want:n, until:Date.now() + 300000, done:"Risiko steht auf Stufe " + n}; $("hCtl")._h = null; renderHome();
           island({t:"Risiko wird auf Stufe " + n + " gestellt", m:"Der Bot übernimmt es in wenigen Sekunden.", icon:"check", tone:"ok"}); }); }}]}); });
