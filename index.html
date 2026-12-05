@@ -1412,7 +1412,28 @@ body.sheet-open #backdrop{opacity:1;pointer-events:auto}
   setInterval(function(){ if (!document.hidden && (!sseOk || Date.now() - lastStatusFetch > 15 * 60000)) fetchStatus(); }, 30000);
   setInterval(function(){ if (!document.hidden) fetchPrices(); }, 5000);
   setInterval(function(){ if (!document.hidden){ ["BTC-EUR", "ETH-EUR"].forEach(function(m){ if (!daily[m] || Date.now() - daily[m].t > 600000) fetchDaily(m); }); if (tab === "markt") loadSparks(); } }, 60000);
-  document.addEventListener("visibilitychange", function(){ if (!document.hidden){ fetchStatus(); fetchPrices(); renderAll(); } });
+  document.addEventListener("visibilitychange", function(){ if (!document.hidden){ fetchStatus(); fetchPrices(); renderAll(); updCheck(); } });
+  // Neue App-Version selbst laden: Vom Home-Bildschirm geöffnet lädt sich die Seite sonst nie neu
+  var updBusy = false, updLast = 0;
+  function updOwn(){ var sc = document.getElementsByTagName("script"), st = document.getElementsByTagName("style")[0];
+    return ((st ? st.textContent : "") + (sc.length ? sc[sc.length - 1].textContent : "")).replace(/\r\n?/g, "\n"); }
+  function updCheck(force){
+    if (!/^https?:$/.test(location.protocol) || updBusy || (!force && Date.now() - updLast < 60000)) return;
+    updBusy = true; updLast = Date.now();
+    fetch(location.pathname + "?u=" + Date.now(), {cache:"no-store"}).then(function(r){ return r.ok ? r.text() : ""; }).then(function(t){
+      updBusy = false;
+      var a = "<" + "style>", b = "<" + "/style>", c = "<" + "script>", d = "<" + "/script>";
+      if (t.indexOf(c) < 0 || t.indexOf(a) < 0) return;
+      var neu = (t.split(a)[1].split(b)[0] + t.slice(t.lastIndexOf(c) + c.length).split(d)[0]).replace(/\r\n?/g, "\n");
+      if (neu === updOwn()) return;
+      try{ if (Date.now() - (+sessionStorage.getItem("appNeuZeit") || 0) < 300000) return; }catch(e){ return; }   // nie in einer Schleife neu laden
+      if (sheetKey || $("alert").classList.contains("on") || Object.keys(pend).length || lvDrag){ updLast = 0; return; }
+      try{ sessionStorage.setItem("appNeu", "1"); sessionStorage.setItem("appNeuZeit", String(Date.now())); }catch(e){ return; }
+      location.reload();
+    }).catch(function(){ updBusy = false; }); }
+  window.appUpdCheck = updCheck;
+  setInterval(function(){ if (!document.hidden) updCheck(); }, 600000);
+  setTimeout(function(){ try{ if (sessionStorage.getItem("appNeu")){ sessionStorage.removeItem("appNeu"); island({t:"App aktualisiert", m:"Die neue Version ist geladen.", icon:"check", tone:"ok"}); } }catch(e){} }, 1500);
   fetchStatus(); fetchPrices(); startLive(); loadNames(); fetchDaily("BTC-EUR"); fetchDaily("ETH-EUR");
 })();
 </script>
