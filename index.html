@@ -625,7 +625,7 @@ body.sheet-open #backdrop{opacity:1;pointer-events:auto}
     {k:"best", n:"Bestätigung", r:"Wartet auf dein OK", c:["#3DDB6B","#1E8E3E"], i:"check", von:["melder"], an:["haendler"],
      d:"Darf die Automatik ein Signal nicht selbst kaufen, wartet dieser Bot auf dein OK. Ein Kaufvorschlag gilt 10 Minuten."},
     {k:"haendler", n:"Händler", r:"Kauft bei Bitvavo", c:["#2D8CFF","#0040DD"], i:"swap", von:["best","strat"], an:["pos"],
-     d:"Kauft bei Bitvavo und legt sofort den Stop-Loss direkt bei Bitvavo an. So bleibt jeder Kauf geschützt, auch wenn dein PC aus ist."},
+     d:"Kauft bei Bitvavo und legt sofort den Stop-Loss direkt bei Bitvavo an. So bleibt jeder Kauf geschützt, auch wenn der Rechner mit dem Bot aus ist."},
     {k:"pos", n:"Positions-Wächter", r:"Passt auf offene Käufe auf", c:["#FFD60A","#FF9500"], i:"eye", von:["haendler"], an:["bericht"],
      d:"Schaut alle 2 Sekunden auf offene Käufe. Er verkauft am Ziel, wenn die Strategie es sagt oder wenn die Zeit abläuft, und bemerkt sofort, wenn der Stop-Loss ausgelöst hat."},
     {k:"bericht", n:"Alarm & Bericht", r:"Führt das Journal", c:["#98989F","#48484A"], i:"doc", von:["pos"], an:["lern"],
@@ -769,7 +769,7 @@ body.sheet-open #backdrop{opacity:1;pointer-events:auto}
     var ban = "";
     if (s === "off" || s === "stopped"){
       ban = '<div class="banner tap" role="button" tabindex="0" data-open="status"><span class="bi">' + svg("pc") + '</span><div class="btx"><b>' + (s === "stopped" ? "Bot gestoppt" : "Bot ist offline") +
-        "</b><span>Ist der PC an? " + (S ? 'Zuletzt gemeldet <span data-ago="' + S.t + '"></span>' : "Noch kein Lebenszeichen vom Bot.") + "</span></div>" + chev() + "</div>";
+        "</b><span>Ist " + gDer() + " an? " + (S ? 'Zuletzt gemeldet <span data-ago="' + S.t + '"></span>' : "Noch kein Lebenszeichen vom Bot.") + "</span></div>" + chev() + "</div>";
     } else if (S && S.fehler){
       ban = '<div class="banner warn tap" role="button" tabindex="0" data-open="status"><span class="bi">' + svg("warn") + '</span><div class="btx"><b>Hinweis vom Bot</b><span>' + esc(clean(S.fehler)) + "</span></div>" + chev() + "</div>";
     }
@@ -991,14 +991,21 @@ body.sheet-open #backdrop{opacity:1;pointer-events:auto}
     setHTML($("vlBody"), html);
   }
 
+  /* ---------- Rechner, auf dem der Bot läuft ---------- */
+  function istMac(){ return !!(status && status.os === "mac"); }
+  function gName(){ return istMac() ? "MacBook" : "PC"; }
+  function gDer(){ return istMac() ? "das MacBook" : "der PC"; }
+
   /* ---------- Blätter ---------- */
   function shStatus(){
     var s = alive(), S = status, ok = s === "live";
     var T = {live:"Bot ist aktiv", wait:"Verbinde …", off:"Bot ist offline", stopped:"Bot wurde gestoppt", setup:"Nicht eingerichtet"}[s];
-    var D = {live:"Er überwacht den Markt auf deinem PC.", wait:"Die App holt gerade das erste Lebenszeichen.",
-      off:"Seit über 25 Minuten kam kein Lebenszeichen. Wahrscheinlich ist der PC aus oder im Ruhezustand.", stopped:"Der Monitor wurde auf dem PC beendet.", setup:""}[s];
+    var D = {live:"Er überwacht den Markt auf deinem " + gName() + ".", wait:"Die App holt gerade das erste Lebenszeichen.",
+      off:"Seit über 25 Minuten kam kein Lebenszeichen. Wahrscheinlich ist " + gDer() + " aus" + (istMac() ? ", zugeklappt" : "") + " oder im Ruhezustand.",
+      stopped:"Der Bot wurde auf dem " + gName() + " beendet.", setup:""}[s];
     var h = '<div class="sx"><span class="bigst ' + (ok ? "ok" : s === "wait" ? "wait" : "bad") + '">' + svg(ok ? "tick" : s === "wait" ? "clock" : "pc") + "</span><h2>" + T + "</h2><p>" + D + "</p></div>";
     if (S) h += blk("Verbindung", list([
+      li("Läuft auf", "", gName()),
       li("Letztes Lebenszeichen", "", '<span data-ago="' + S.t + '"></span>'),
       li("Läuft seit", "", S.start ? cap1(dayWord(S.start)) + ", " + hm(S.start) + " Uhr" : "–"),
       li("Prüfrunden", "", S.runden != null ? num(S.runden, 0) : "–"),
@@ -1020,7 +1027,7 @@ body.sheet-open #backdrop{opacity:1;pointer-events:auto}
     return '<div class="sx"><span class="lvn" style="display:inline-grid;place-items:center;width:84px;height:84px;border-radius:50%;font-family:var(--fr);font-size:40px;font-weight:700;color:#000;background:' + LVCOL[n - 1] + '">' + n + "</span><h2>Risiko-Stufe " + n + "</h2><p>" + lvText(n) + "</p>" + (pend.risiko ? '<span class="cap b">Wird auf Stufe ' + pend.risiko.want + " gestellt …</span>" : "") + "</div>" +
       blk("So wirkt der Regler", '<p class="txt">Je höher die Stufe, desto mehr setzt der Bot pro Trade ein und desto mehr Käufe laufen gleichzeitig. Gewinne und Verluste werden größer. Auch auf Stufe 10 kauft der Bot nur Signale von Strategien, die im Test nach Gebühren verdient haben. Auf den unteren Stufen nimmt er nur die besten davon.</p>') +
       blk("Alle Stufen", '<div class="list lvtab">' + rows.join("") + "</div>") +
-      blk("Gewinne sichern", '<p class="txt">Sobald ein Trade weit genug im Plus ist, zieht der Bot den Stop-Loss bei Bitvavo auf den Kaufkurs plus Gebühren. Ab dann kann der Trade nicht mehr ins Minus gehen, auch wenn dein PC aus ist. Lässt danach der Schwung nach, verkauft er mit Gewinn. Wie früh das passiert, hängt von der Stufe ab.</p>' +
+      blk("Gewinne sichern", '<p class="txt">Sobald ein Trade weit genug im Plus ist, zieht der Bot den Stop-Loss bei Bitvavo auf den Kaufkurs plus Gebühren. Ab dann kann der Trade nicht mehr ins Minus gehen, auch wenn ' + gDer() + ' aus ist. Lässt danach der Schwung nach, verkauft er mit Gewinn. Wie früh das passiert, hängt von der Stufe ab.</p>' +
         list([li("Vorsichtig (1 bis 3)", "absichern ab +1,5 R, verkaufen wenn der Schwung nachlässt ab +2 R"), li("Ausgewogen (4 bis 7)", "absichern ab +2 R, Schwung-Ende ab +3 R"), li("Riskant (8 bis 10)", "absichern ab +3 R, sonst laufen lassen"),
           li("Schnelle 15-Minuten-Trades", "absichern ab +0,75 R, ab +1 R nachziehen")]) +
         '<div class="foot">1 R ist der Betrag, den ein Trade höchstens kosten darf. Früher sichern heißt: Trades, die schon weit im Plus waren, enden nicht mehr im Minus, dafür werden die ganz großen Gewinner seltener ganz mitgenommen. Im Test lagen die drei Stile nah beieinander, mal war der eine vorn, mal der andere.</div>') +
@@ -1246,14 +1253,14 @@ body.sheet-open #backdrop{opacity:1;pointer-events:auto}
         : {t:"Handel ausschalten?", m:"Der Bot kauft dann nichts mehr. Offene Käufe behalten ihren Stop-Loss bei Bitvavo.", ok:"Ausschalten", cmd:"AUS", d:1, done:"Handel ist aus"})
       : (want ? {t:"Automatik einschalten?", m:"Der Bot kauft Signale freigegebener Strategien selbst, ohne dich vorher zu fragen.", ok:"Einschalten", cmd:"AUTO-AN", done:"Automatik ist an"}
         : {t:"Automatik ausschalten?", m:"Der Bot fragt dich dann vor jedem Kauf.", ok:"Ausschalten", cmd:"AUTO-AUS", d:1, done:"Automatik ist aus"});
-    if (alive() !== "live") A.m += " Der Bot ist gerade offline. Er übernimmt es, sobald der PC wieder läuft.";
+    if (alive() !== "live") A.m += " Der Bot ist gerade offline. Er übernimmt es, sobald " + gDer() + " wieder läuft.";
     alertBox({t:A.t, m:A.m, b:[{t:"Abbrechen"}, {t:A.ok, s:A.d ? "destr" : "pref", f:function(){
       send(A.cmd, function(){ pend[k] = {want:want, until:Date.now() + 300000, done:A.done}; renderHome();
         island({t:(k === "handel" ? "Handel" : "Automatik") + " wird " + (want ? "eingeschaltet" : "ausgeschaltet"), m:"Der Bot übernimmt es in wenigen Sekunden.", icon:"check", tone:"ok"}); }); }}]}); }
   function checkPend(){ ["handel", "auto", "risiko"].forEach(function(k){ var p = pend[k]; if (!p || !status) return;
     var cur = k === "handel" ? status.aktiv : k === "auto" ? status.auto : status.rs;
     if (cur === p.want){ delete pend[k]; island({t:p.done, m:"Der Bot hat es übernommen.", icon:"check", tone:"ok"}); renderHome(); }
-    else if (Date.now() > p.until){ delete pend[k]; island({t:"Keine Antwort vom Bot", m:"Der Befehl wurde noch nicht ausgeführt. Ist der PC an?", icon:"warn", tone:"bad"}); renderHome(); } }); }
+    else if (Date.now() > p.until){ delete pend[k]; island({t:"Keine Antwort vom Bot", m:"Der Befehl wurde noch nicht ausgeführt. Ist " + gDer() + " an?", icon:"warn", tone:"bad"}); renderHome(); } }); }
   function confirmBuy(x){ var m = x.getAttribute("data-m"), e = +x.getAttribute("data-eur"), c = x.getAttribute("data-buy");
     alertBox({t:sym(m) + " kaufen?", m:"Der Bot kauft für etwa " + eur(e) + " und legt sofort den Stop-Loss bei Bitvavo an.", b:[{t:"Abbrechen"}, {t:"Kaufen", s:"pref", f:function(){
       send("KAUF-" + c, function(){ island({t:"Kauf wird ausgeführt", m:sym(m) + " für etwa " + eur(e), icon:"haendler", tone:"ok"}); }); }}]}); }
