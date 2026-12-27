@@ -768,8 +768,9 @@ body.sheet-open #backdrop{opacity:1;pointer-events:auto}
     setText($("hDate"), cap1(new Date().toLocaleDateString("de-DE", {weekday:"long", day:"numeric", month:"long"})));
     var ban = "";
     if (s === "off" || s === "stopped"){
-      ban = '<div class="banner tap" role="button" tabindex="0" data-open="status"><span class="bi">' + svg("pc") + '</span><div class="btx"><b>' + (s === "stopped" ? "Bot gestoppt" : "Bot ist offline") +
-        "</b><span>Ist " + gDer() + " an? " + (S ? 'Zuletzt gemeldet <span data-ago="' + S.t + '"></span>' : "Noch kein Lebenszeichen vom Bot.") + "</span></div>" + chev() + "</div>";
+      var umz = s === "stopped" && S && S.umgezogen;
+      ban = '<div class="banner tap" role="button" tabindex="0" data-open="status"><span class="bi">' + svg("pc") + '</span><div class="btx"><b>' + (umz ? "Bot zieht auf das MacBook um" : s === "stopped" ? "Bot gestoppt" : "Bot ist offline") +
+        "</b><span>" + (umz ? "Wird gerade auf dem MacBook eingerichtet. " : "Ist " + gDer() + " an? ") + (S ? 'Zuletzt gemeldet <span data-ago="' + S.t + '"></span>' : "Noch kein Lebenszeichen vom Bot.") + "</span></div>" + chev() + "</div>";
     } else if (S && S.fehler){
       ban = '<div class="banner warn tap" role="button" tabindex="0" data-open="status"><span class="bi">' + svg("warn") + '</span><div class="btx"><b>Hinweis vom Bot</b><span>' + esc(clean(S.fehler)) + "</span></div>" + chev() + "</div>";
     }
@@ -999,10 +1000,11 @@ body.sheet-open #backdrop{opacity:1;pointer-events:auto}
   /* ---------- Blätter ---------- */
   function shStatus(){
     var s = alive(), S = status, ok = s === "live";
-    var T = {live:"Bot ist aktiv", wait:"Verbinde …", off:"Bot ist offline", stopped:"Bot wurde gestoppt", setup:"Nicht eingerichtet"}[s];
+    var umz = s === "stopped" && S && S.umgezogen;
+    var T = {live:"Bot ist aktiv", wait:"Verbinde …", off:"Bot ist offline", stopped:umz ? "Bot zieht um" : "Bot wurde gestoppt", setup:"Nicht eingerichtet"}[s];
     var D = {live:"Er überwacht den Markt auf deinem " + gName() + ".", wait:"Die App holt gerade das erste Lebenszeichen.",
       off:"Seit über 25 Minuten kam kein Lebenszeichen. Wahrscheinlich ist " + gDer() + " aus" + (istMac() ? ", zugeklappt" : "") + " oder im Ruhezustand.",
-      stopped:"Der Bot wurde auf dem " + gName() + " beendet.", setup:""}[s];
+      stopped:umz ? "Auf dem PC ist der Bot beendet. Sobald er auf dem MacBook läuft, ist er hier wieder live." : "Der Bot wurde auf dem " + gName() + " beendet.", setup:""}[s];
     var h = '<div class="sx"><span class="bigst ' + (ok ? "ok" : s === "wait" ? "wait" : "bad") + '">' + svg(ok ? "tick" : s === "wait" ? "clock" : "pc") + "</span><h2>" + T + "</h2><p>" + D + "</p></div>";
     if (S) h += blk("Verbindung", list([
       li("Läuft auf", "", gName()),
