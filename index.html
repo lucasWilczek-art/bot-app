@@ -661,6 +661,9 @@ body.sheet-open #backdrop{opacity:1;pointer-events:auto}
   };
   function stratRow(k){ var T = status && status.strat; return T && T.s && T.s[k]; }
   function setupName(k){ if (SETUPS[k]) return SETUPS[k]; var v = stratRow(k); return v ? v[0] : k; }
+  function schnellAus(){ return !!status && status.schnell === false; }
+  function fastCap(on){ return schnellAus() ? '<span class="cap n">Aus</span>' : on ? '<span class="cap g">Aktiv</span>' : '<span class="cap r">Gesperrt</span>'; }
+  var SCHNELL_AUS = "Aus: Im Test über 150 Tage (48 Coins, 18.779 Signale) haben diese Muster nach Gebühren im Schnitt 0,8 % pro Trade verloren. Der Bot kauft sie nicht mehr, beobachtet sie aber weiter.";
   function reasonText(r){ r = String(r || "");
     if (/^zu wenig Trades/i.test(r)) return "Zu wenig Test-Trades für ein sicheres Urteil.";
     if (/^zu wenig Gewinn/i.test(r)) return "Bringt nach Gebühren zu wenig Gewinn.";
@@ -916,9 +919,9 @@ body.sheet-open #backdrop{opacity:1;pointer-events:auto}
     setHTML($("stFreeFoot"), rk.v ? "1 R ist der Betrag, den ein Trade höchstens kosten darf. Bei dir sind das gerade " + eur(rk.v) + " (" + pz(rk.p) + " vom Konto). Rechts steht, was im Test pro Trade übrig blieb. Die Reihenfolge zählt auch, wie verlässlich der Gewinn war." : "");
     if (L && L.s){
       setHTML($("stFast"), list(Object.keys(L.s).map(function(k){ var v = L.s[k], on = v[0] !== "gesperrt";
-        return li(esc(SETUPS[k] || k), (v[1] ? "Ø " + pct(v[2], 2) + " je Trade aus " + v[1] + " Signalen" : "Noch keine Signale ausgewertet"), on ? '<span class="cap g">Aktiv</span>' : '<span class="cap r">Gesperrt</span>', "setup:" + k,
-          on ? '<span class="medal mx">' + svg("tick") + "</span>" : lockMedal()); })));
-      setHTML($("stFastFoot"), "Der Lern-Bot prüft diese Muster jede Stunde. Die Zeitmaschine trifft in Wirklichkeit " + Math.round((L.f || 1) * 100) + " % so oft wie vorhergesagt." + (L.c ? " " + L.c + " Coins sind gerade für 7 Tage gesperrt." : ""));
+        return li(esc(SETUPS[k] || k), (v[1] ? "Ø " + pct(v[2], 2) + " je Trade aus " + v[1] + " Signalen" : "Noch keine Signale ausgewertet"), fastCap(on), "setup:" + k,
+          on && !schnellAus() ? '<span class="medal mx">' + svg("tick") + "</span>" : lockMedal()); })));
+      setHTML($("stFastFoot"), schnellAus() ? SCHNELL_AUS : "Der Lern-Bot prüft diese Muster jede Stunde. Die Zeitmaschine trifft in Wirklichkeit " + Math.round((L.f || 1) * 100) + " % so oft wie vorhergesagt." + (L.c ? " " + L.c + " Coins sind gerade für 7 Tage gesperrt." : ""));
     } else { setHTML($("stFast"), empty("Noch keine Daten.")); setHTML($("stFastFoot"), ""); }
   }
 
@@ -1025,13 +1028,13 @@ body.sheet-open #backdrop{opacity:1;pointer-events:auto}
       return '<div class="row' + (x === n ? " on" : "") + '"><span class="lvn" style="background:' + LVCOL[x - 1] + '">' + x + '</span><div class="main"><div class="ti">' +
         (x === n ? "<b>" + cap1(lvName(x)) + ", deine Stufe</b>" : cap1(lvName(x))) + '</div><div class="st">' + pz(v[0]) + " pro Trade (≈ " + eur(k * v[0] / 100) + "), " + pz(v[1]) + " am Tag, " +
         v[2] + (v[2] === 1 ? " Kauf" : " Käufe") + " gleichzeitig\n" + STIL[v[3]].n + (x <= 2 ? ", nur die 2 besten Strategien" : x === 3 ? ", nur die 3 besten Strategien" : "") +
-        (x <= 3 ? ", keine schnellen 15-Minuten-Trades" : "") + (x >= 8 ? ", lockerer bei fallendem Bitcoin" : "") + "</div></div></div>"; });
+        (x <= 3 && !schnellAus() ? ", keine schnellen 15-Minuten-Trades" : "") + (x >= 8 ? ", lockerer bei fallendem Bitcoin" : "") + "</div></div></div>"; });
     return '<div class="sx"><span class="lvn" style="display:inline-grid;place-items:center;width:84px;height:84px;border-radius:50%;font-family:var(--fr);font-size:40px;font-weight:700;color:#000;background:' + LVCOL[n - 1] + '">' + n + "</span><h2>Risiko-Stufe " + n + "</h2><p>" + lvText(n) + "</p>" + (pend.risiko ? '<span class="cap b">Wird auf Stufe ' + pend.risiko.want + " gestellt …</span>" : "") + "</div>" +
       blk("So wirkt der Regler", '<p class="txt">Je höher die Stufe, desto mehr setzt der Bot pro Trade ein und desto mehr Käufe laufen gleichzeitig. Gewinne und Verluste werden größer. Auch auf Stufe 10 kauft der Bot nur Signale von Strategien, die im Test nach Gebühren verdient haben. Auf den unteren Stufen nimmt er nur die besten davon.</p>') +
       blk("Alle Stufen", '<div class="list lvtab">' + rows.join("") + "</div>") +
       blk("Gewinne sichern", '<p class="txt">Sobald ein Trade weit genug im Plus ist, zieht der Bot den Stop-Loss bei Bitvavo auf den Kaufkurs plus Gebühren. Ab dann kann der Trade nicht mehr ins Minus gehen, auch wenn ' + gDer() + ' aus ist. Lässt danach der Schwung nach, verkauft er mit Gewinn. Wie früh das passiert, hängt von der Stufe ab.</p>' +
         list([li("Vorsichtig (1 bis 3)", "absichern ab +1,5 R, verkaufen wenn der Schwung nachlässt ab +2 R"), li("Ausgewogen (4 bis 7)", "absichern ab +2 R, Schwung-Ende ab +3 R"), li("Riskant (8 bis 10)", "absichern ab +3 R, sonst laufen lassen"),
-          li("Schnelle 15-Minuten-Trades", "absichern ab +0,75 R, ab +1 R nachziehen")]) +
+          li("Schnelle 15-Minuten-Trades", schnellAus() ? "aus, lohnen sich nach Gebühren nicht" : "absichern ab +0,75 R, ab +1 R nachziehen")]) +
         '<div class="foot">1 R ist der Betrag, den ein Trade höchstens kosten darf. Früher sichern heißt: Trades, die schon weit im Plus waren, enden nicht mehr im Minus, dafür werden die ganz großen Gewinner seltener ganz mitgenommen. Im Test lagen die drei Stile nah beieinander, mal war der eine vorn, mal der andere.</div>') +
       (btc ? blk("Fallender Markt", '<p class="txt">' + (btc.auf ? "Bitcoin liegt gerade über seinem 50-Tage-Schnitt. Alle freigegebenen Strategien dürfen kaufen." :
         "Bitcoin liegt gerade " + pz(Math.abs(btc.a).toFixed(1)) + " unter seinem 50-Tage-Schnitt. Bis Stufe 7 kaufen nur Strategien, die im Test auch bei fallendem Bitcoin klar verdient haben. Ab Stufe 8 reicht ein kleines Plus im Test, das ist weniger sicher.") + "</p>") : ""); }
@@ -1087,7 +1090,7 @@ body.sheet-open #backdrop{opacity:1;pointer-events:auto}
         return list([li("Ergebnis heute", "", '<span class="' + cls(j.heute) + '">' + sgn(j.heute || 0, 2) + " €</span>"), li("Ergebnis gesamt", "aus " + (j.n || 0) + " Trades", '<span class="' + cls(j.gesamt) + '">' + sgn(j.gesamt || 0, 2) + " €</span>"),
           li("Nächster Morgenbericht", "", (h < 7 ? "heute" : "morgen") + " um 7:00 Uhr")]);
       case "lern": return (L.s ? list(Object.keys(L.s).map(function(x){ var v = L.s[x], on = v[0] !== "gesperrt";
-          return li(esc(SETUPS[x] || x), v[1] ? "Ø " + pct(v[2], 2) + " je Trade aus " + v[1] + " Signalen" : "", on ? '<span class="cap g">Aktiv</span>' : '<span class="cap r">Gesperrt</span>', "setup:" + x); })) : empty("Die erste Lernrunde kommt gleich.")) +
+          return li(esc(SETUPS[x] || x), v[1] ? "Ø " + pct(v[2], 2) + " je Trade aus " + v[1] + " Signalen" : "", fastCap(on), "setup:" + x); })) + (schnellAus() ? '<div class="foot">' + SCHNELL_AUS + "</div>" : "") : empty("Die erste Lernrunde kommt gleich.")) +
         ((L.a || []).length ? '<div class="sec tight"><div class="head">Zuletzt gelernt</div><div class="list">' + L.a.slice().reverse().map(function(x){ return '<div class="row"><div class="main"><div class="st" style="color:var(--label)">' + esc(clean(x)) + "</div></div></div>"; }).join("") + "</div></div>" : "") +
         (L.stand ? '<div class="foot">Letzte Lernrunde um ' + hm(L.stand) + " Uhr aus " + L.n + " Signalen." + (L.c ? " " + L.c + " Coins sind gerade gesperrt." : "") + "</div>" : "");
       case "trend": return list(["BTC-EUR", "ETH-EUR"].map(function(m){ var t = trendLive(m);
@@ -1135,10 +1138,10 @@ body.sheet-open #backdrop{opacity:1;pointer-events:auto}
     if (!v) return '<div class="empty">Keine Daten.</div>';
     var on = v[0] !== "gesperrt";
     return '<div class="sx">' + (on ? '<span class="medal xl mx">' + svg("tick") + "</span>" : '<span class="medal xl lock">' + svg("lock") + "</span>") + "<h2>" + esc(SETUPS[k] || k) + "</h2><p>" + esc(I.iv || "") + "</p>" +
-      (on ? '<span class="cap g">Aktiv</span>' : '<span class="cap r">Gesperrt</span>') + "</div>" +
+      fastCap(on) + "</div>" +
       blk("Gelernt", '<div class="stats">' + statBox("Signale", num(v[1], 0), "ausgewertet") + statBox("Ø je Trade", pct(v[2], 2), "nach Gebühren", cls(v[2])) +
         statBox("Stop-Loss", num(v[3] || 0, 1) + " ATR", "vom Lern-Bot eingestellt") + statBox("Ziel", num(v[4] || 0, 1) + " R", "vom Lern-Bot eingestellt") + "</div>" +
-        '<div class="foot">' + (on ? "Der Bot kauft Signale dieses Musters, wenn der Risiko-Wächter zustimmt." : "Gesperrt, weil das Muster nach Gebühren im Schnitt Geld verliert. Der Lern-Bot gibt es frei, sobald es wieder im Plus liegt.") + "</div>") +
+        '<div class="foot">' + (schnellAus() ? SCHNELL_AUS : on ? "Der Bot kauft Signale dieses Musters, wenn der Risiko-Wächter zustimmt." : "Gesperrt, weil das Muster nach Gebühren im Schnitt Geld verliert. Der Lern-Bot gibt es frei, sobald es wieder im Plus liegt.") + "</div>") +
       blk("So funktioniert es", list([li("Kauf", esc(I.e || "–")), li("Verkauf", esc(I.a || "–"))]) + (I.i ? '<div class="foot">' + esc(I.i) + "</div>" : "")); }
 
   /* Coin mit Chart */
