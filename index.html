@@ -662,6 +662,7 @@ body.sheet-open #backdrop{opacity:1;pointer-events:auto}
   function stratRow(k){ var T = status && status.strat; return T && T.s && T.s[k]; }
   function setupName(k){ if (SETUPS[k]) return SETUPS[k]; var v = stratRow(k); return v ? v[0] : k; }
   function schnellAus(){ return !!status && status.schnell === false; }
+  function waechterNeu(){ return !!status && status.schnell !== undefined; }   // Bot ab v21: halbiert den Verlust ab +1 R, Bitcoin-Schutz
   function fastCap(on){ return schnellAus() ? '<span class="cap n">Aus</span>' : on ? '<span class="cap g">Aktiv</span>' : '<span class="cap r">Gesperrt</span>'; }
   var SCHNELL_AUS = "Aus: Im Test über 150 Tage (48 Coins, 18.779 Signale) haben diese Muster nach Gebühren im Schnitt 0,8 % pro Trade verloren. Der Bot kauft sie nicht mehr, beobachtet sie aber weiter.";
   function reasonText(r){ r = String(r || "");
@@ -831,7 +832,10 @@ body.sheet-open #backdrop{opacity:1;pointer-events:auto}
   function posRegel(p){ var st0 = p.st0 || p.st, R = p.e - st0; if (!(R > 0)) return "";
     var pk = p.hoch ? (p.hoch - p.e) / R : 0, live = prices[p.m], cur = live ? (live - p.e) / R : 0;
     if (p.art === "strat"){ var S = STIL[(status && status.stil) || "ausgewogen"];
-      return "Jetzt " + sgn(cur, 1) + " R. Ab +" + num(S.s, 1) + " R zieht der Bot den Stop-Loss auf den Kaufkurs" + (S.w ? ", ab +" + num(S.w, 0) + " R verkauft er, sobald der Schwung nachlässt." : "."); }
+      var weiter = "ab +" + num(S.s, 1) + " R sichert er den Gewinn" + (S.w ? ", ab +" + num(S.w, 0) + " R verkauft er, sobald der Schwung nachlässt." : ".");
+      if (p.st > st0 * 1.0005 && p.st < p.e) return "Verlust halbiert: Der Stop-Loss steht bei " + pr(p.st) + ". Jetzt " + sgn(cur, 1) + " R, " + weiter;
+      if (!waechterNeu()) return "Jetzt " + sgn(cur, 1) + " R. Ab +" + num(S.s, 1) + " R zieht der Bot den Stop-Loss auf den Kaufkurs" + (S.w ? ", ab +" + num(S.w, 0) + " R verkauft er, sobald der Schwung nachlässt." : ".");
+      return "Jetzt " + sgn(cur, 1) + " R. Ab +1 R halbiert der Bot den möglichen Verlust, " + weiter + (btcAb() ? " Bitcoin fällt gerade: Gewinne ab +1 R sichert er sofort." : ""); }
     if (p.art === "trend") return "";
     return "Jetzt " + sgn(cur, 1) + " R. Ab +0,75 R zieht der Bot den Stop-Loss auf den Kaufkurs, ab +1 R zieht er ihn nach."; }
   function posCard(p, s){
@@ -840,7 +844,7 @@ body.sheet-open #backdrop{opacity:1;pointer-events:auto}
     var ep = Math.max(0, Math.min(100, (p.e - lo) / span * 100)), cp = live ? Math.max(0, Math.min(100, (live - lo) / span * 100)) : ep;
     var fb = '<span class="fb" style="left:' + Math.min(ep, cp).toFixed(1) + "%;width:" + Math.abs(cp - ep).toFixed(1) + "%;background:" + (cp >= ep ? "var(--green)" : "var(--red)") + '"></span>';
     return '<div class="card la tap" role="button" tabindex="0" data-open="coin:' + esc(p.m) + '">' +
-      '<div class="lah">' + coinBadge(p.m) + '<div class="lat"><b>' + esc(sym(p.m)) + (p.gs ? ' <span class="cap g" style="vertical-align:2px">Gesichert</span>' : "") + "</b><span>" + esc(p.sn || (p.art === "trend" ? "Trend" : "Schneller Trade")) + "</span></div>" +
+      '<div class="lah">' + coinBadge(p.m) + '<div class="lat"><b>' + esc(sym(p.m)) + (p.gs ? ' <span class="cap g" style="vertical-align:2px">Gesichert</span>' : p.art === "strat" && p.st0 && p.st > p.st0 * 1.0005 ? ' <span class="cap b" style="vertical-align:2px">Verlust halbiert</span>' : "") + "</b><span>" + esc(p.sn || (p.art === "trend" ? "Trend" : "Schneller Trade")) + "</span></div>" +
       '<div class="lar"><b class="' + cls(pl) + '">' + (pl == null ? "–" : sgn(pl, 2) + " €") + '</b><span class="' + cls(pl) + '">' + pct(plp, 1) + "</span></div></div>" +
       '<div class="track">' + fb + '<i class="en" style="left:' + ep.toFixed(1) + '%"></i><i class="mk" style="left:' + cp.toFixed(1) + '%"></i></div>' +
       '<div class="trl"><span>' + (p.gs ? "Stop-Loss (gesichert) " : "Stop-Loss ") + pr(lo) + "</span><span>" + (p.z ? "Ziel " + pr(hi) : "Verkauf nach Regel") + "</span></div>" +
@@ -1032,10 +1036,11 @@ body.sheet-open #backdrop{opacity:1;pointer-events:auto}
     return '<div class="sx"><span class="lvn" style="display:inline-grid;place-items:center;width:84px;height:84px;border-radius:50%;font-family:var(--fr);font-size:40px;font-weight:700;color:#000;background:' + LVCOL[n - 1] + '">' + n + "</span><h2>Risiko-Stufe " + n + "</h2><p>" + lvText(n) + "</p>" + (pend.risiko ? '<span class="cap b">Wird auf Stufe ' + pend.risiko.want + " gestellt …</span>" : "") + "</div>" +
       blk("So wirkt der Regler", '<p class="txt">Je höher die Stufe, desto mehr setzt der Bot pro Trade ein und desto mehr Käufe laufen gleichzeitig. Gewinne und Verluste werden größer. Auch auf Stufe 10 kauft der Bot nur Signale von Strategien, die im Test nach Gebühren verdient haben. Auf den unteren Stufen nimmt er nur die besten davon.</p>') +
       blk("Alle Stufen", '<div class="list lvtab">' + rows.join("") + "</div>") +
-      blk("Gewinne sichern", '<p class="txt">Sobald ein Trade weit genug im Plus ist, zieht der Bot den Stop-Loss bei Bitvavo auf den Kaufkurs plus Gebühren. Ab dann kann der Trade nicht mehr ins Minus gehen, auch wenn ' + gDer() + ' aus ist. Lässt danach der Schwung nach, verkauft er mit Gewinn. Wie früh das passiert, hängt von der Stufe ab.</p>' +
+      blk("Gewinne sichern", (waechterNeu() ? '<p class="txt">Der Bot denkt bei jedem Trade mit. Ab +1 R im Plus zieht er den Stop-Loss bei Bitvavo nach: Dann kann der Trade höchstens noch den halben Verlust machen. Weiter im Plus zieht er ihn über den Kaufkurs, ab dann ist der Gewinn sicher, auch wenn ' + gDer() + ' aus ist. Fällt Bitcoin unter seinen 50-Tage-Schnitt, sichert er Gewinne ab +1 R sofort. Lässt der Schwung nach oder endet der Trend, verkauft er selbst und schreibt dir, warum. Wie früh er den Gewinn sichert, hängt von der Stufe ab.</p>' :
+        '<p class="txt">Sobald ein Trade weit genug im Plus ist, zieht der Bot den Stop-Loss bei Bitvavo auf den Kaufkurs plus Gebühren. Ab dann kann der Trade nicht mehr ins Minus gehen, auch wenn ' + gDer() + ' aus ist. Lässt danach der Schwung nach, verkauft er mit Gewinn. Wie früh das passiert, hängt von der Stufe ab.</p>') +
         list([li("Vorsichtig (1 bis 3)", "absichern ab +1,5 R, verkaufen wenn der Schwung nachlässt ab +2 R"), li("Ausgewogen (4 bis 7)", "absichern ab +2 R, Schwung-Ende ab +3 R"), li("Riskant (8 bis 10)", "absichern ab +3 R, sonst laufen lassen"),
           li("Schnelle 15-Minuten-Trades", schnellAus() ? "aus, lohnen sich nach Gebühren nicht" : "absichern ab +0,75 R, ab +1 R nachziehen")]) +
-        '<div class="foot">1 R ist der Betrag, den ein Trade höchstens kosten darf. Früher sichern heißt: Trades, die schon weit im Plus waren, enden nicht mehr im Minus, dafür werden die ganz großen Gewinner seltener ganz mitgenommen. Im Test lagen die drei Stile nah beieinander, mal war der eine vorn, mal der andere.</div>') +
+        '<div class="foot">1 R ist der Betrag, den ein Trade höchstens kosten darf. Noch früher verkaufen, etwa fest bei +3 R, hat im Test über 4 Jahre deutlich weniger gebracht: Diese Strategien leben von wenigen großen Gewinnern.</div>') +
       (btc ? blk("Fallender Markt", '<p class="txt">' + (btc.auf ? "Bitcoin liegt gerade über seinem 50-Tage-Schnitt. Alle freigegebenen Strategien dürfen kaufen." :
         "Bitcoin liegt gerade " + pz(Math.abs(btc.a).toFixed(1)) + " unter seinem 50-Tage-Schnitt. Bis Stufe 7 kaufen nur Strategien, die im Test auch bei fallendem Bitcoin klar verdient haben. Ab Stufe 8 reicht ein kleines Plus im Test, das ist weniger sicher.") + "</p>") : ""); }
   function shHeute(){
